@@ -8,4 +8,4 @@ COPY app app
 COPY demo.json .
 USER 10001
 EXPOSE 8000
-CMD ["sh","-c","exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --limit-concurrency 5 --no-access-log"]
+CMD ["sh","-c","exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --limit-concurrency 16 --no-access-log"]

@@ -37,7 +37,7 @@ async function main() {
     const key = filename(id);
     await fs.promises.writeFile(
       path.join(media, key),
-      await require('sharp')(file.buffer).jpeg({ quality: 91 }).toBuffer(),
+      await require(require.resolve('sharp', { paths: [__dirname + '/../backend'] }))(file.buffer).jpeg({ quality: 91 }).toBuffer(),
       { flag: 'wx' },
     );
     file.path = '/media/' + key;

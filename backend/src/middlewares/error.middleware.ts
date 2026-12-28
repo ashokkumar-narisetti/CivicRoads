@@ -25,7 +25,7 @@ export const errorHandler = (err: any, req: Request, res: Response, _next: NextF
         locationAccuracyMeters: 'Check GPS accuracy.',
       } as Record<string, string>
     )[field];
-    return sendError(res, err.errors, 400, message || 'Check your report details.');
+    return sendError(res, err.issues, 400, message || 'Check your report details.');
   }
 
   // Multer: file too large

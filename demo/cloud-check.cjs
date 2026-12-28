@@ -1,6 +1,6 @@
 require('../backend/src/env');
 const { storage, validateImage } = require('../backend/src/middlewares/upload.middleware'),
-  sharp = require('sharp'),
+  sharp = require(require.resolve('sharp', { paths: [__dirname + '/../backend'] })),
   { randomUUID } = require('crypto'),
   assert = require('assert/strict');
 async function check() {

@@ -1,5 +1,7 @@
 """Isolated CPU service probe. No photos or API responses are persisted."""
 import os
+import threading
+import json
 import secrets
 import sys
 import time
@@ -15,8 +17,8 @@ token = secrets.token_hex(32)
 url = "http://127.0.0.1:18083"
 start = time.monotonic()
 with subprocess.Popen([sys.executable, "-m", "uvicorn", "app.main:app", "--port", "18083"],
-                      cwd=root / "ai-service", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                      env=dict(os.environ, AI_ENV="hosted", AI_SERVICE_TOKEN=token, CUDA_VISIBLE_DEVICES="")) as proc:
+                      cwd=Path(os.getenv("PROBE_DIR", root / "ai-service")), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                      env=dict(os.environ, AI_ENV="hosted", AI_SERVICE_TOKEN=token, CUDA_VISIBLE_DEVICES="", AI_MODEL_PATH=str(root/"ai-service/best.pt"))) as proc:
     try:
         mem = psutil.Process(proc.pid)
         with httpx.Client(base_url=url, timeout=60, trust_env=False) as client:
@@ -36,15 +38,37 @@ with subprocess.Popen([sys.executable, "-m", "uvicorn", "app.main:app", "--port"
             assert client.post("/predict").status_code == 401
             assert client.get("/health").json()["modelLoaded"]
 
-            def predict(_):
+            photos = [photo, (root / "frontend/public/hero-bg.jpg").read_bytes()]
+            predictions = {}
+            def predict(i):
+                barrier.wait()
                 t = time.monotonic()
-                r = client.post("/predict", files={"image": ("road.jpg", photo, "image/jpeg")},
-                                headers={"Authorization": "Bearer "+token})
-                return r.status_code, round((time.monotonic()-t)*1000)
+                try:
+                    r = client.post("/predict", files={"image": ("test.jpg", photos[i % 2], "image/jpeg")},
+                                    headers={"Authorization": "Bearer "+token}, timeout=30)
+                except httpx.TimeoutException:
+                    return "timeout", 30000
+                elapsed = round((time.monotonic()-t)*1000)
+                if r.status_code == 200:
+                    data = r.json()
+                    signature = [data[k] for k in ("imageWidth", "imageHeight", "detections", "potholeCount")]
+                    assert predictions.setdefault(i % 2, signature) == signature
+                return r.status_code, elapsed
 
-            print("sequential", [predict(i) for i in range(4)])
-            with ThreadPoolExecutor(2) as pool:
-                print("pair", list(pool.map(predict, range(2))))
+            for n in [1, 2, 3, 5]:
+                barrier = threading.Barrier(n)
+                cpu = sum(mem.cpu_times()[:2])
+                t = time.monotonic()
+                rss = []
+                with ThreadPoolExecutor(n) as pool:
+                    tasks = [pool.submit(predict, i) for i in range(n)]
+                    while not all(f.done() for f in tasks):
+                        rss.append(mem.memory_info().rss)
+                        time.sleep(.02)
+                    results = [f.result() for f in tasks]
+                usage = (sum(mem.cpu_times()[:2])-cpu)/(time.monotonic()-t)
+                print(json.dumps(dict(n=n, status_ms=results, peak_MiB=round(max(rss)/2**20,1),
+                                      cores=round(usage,2), processes=len(mem.children())+1)), flush=True)
             print("peak MiB", mem.memory_info().peak_wset//2**20)
     finally:
         if proc.poll() is None:
