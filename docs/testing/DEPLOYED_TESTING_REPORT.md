@@ -12,3 +12,12 @@
 | 25 | Restart with outstanding work, lease recovery and absence of duplicates | Pending |
 
 Use separate profiles, synthetic accounts and a permitted road image. Repeat on phone and desktop. Verify failed login, password change, suspension, origin rejection, session expiration and unauthorized municipality access. Record revision, UTC timestamps, status codes, latency, masked trace identifiers and aggregate counts. Keep reports, credentials, cookies and screenshots of private data outside Git.
+
+## Separate local evidence
+
+- Both TypeScript builds and Prisma validation passed. Lint reported 32 warnings and zero errors. A clean export passed npm ci --dry-run.
+- Two real-model predictions failed during the parallel run. After limiting test-file concurrency, CPU threads and waiting for model readiness, all 81 backend tests passed with zero skips. All 16 AI tests passed. This does not establish peak-load reliability.
+- Headless Edge passed 390x844, 412x915, 915x412, 768x1024 and 1366x768 viewport checks. At 412 pixels wide the test simulated camera permission denial, retry, preview and geolocation confirmation. No physical smartphone or hosted HTTPS camera session was tested.
+- The Windows academic verifier checked all five private PDFs, including the encrypted credential document. No deployed login URL was added.
+- Gitleaks reported no matches for original history, exported source and staged changes. The original history contains a removed environment file. Never reuse historical development values. The production npm audit reported five high and four moderate findings involving routing, validation, image handling, spreadsheet and HTTP dependencies. Resolve and retest before release.
+- GitHub denied workflow creation with the current token. The CI definition remains local pending owner authorization. The draft pull request has no Actions run. No deployment gate has been cleared.
