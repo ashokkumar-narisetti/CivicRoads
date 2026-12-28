@@ -1,0 +1,13 @@
+# Routing simulator
+
+Open Administrator > Boundary management > Simulator. Enter latitude, longitude and a nonnegative accuracy in metres up to 100000, or click the map. The circle shows the uncertainty. Run simulation. The result lists covering or nearby versions, their names and categories, eligible officer workloads, the proposed assignee or an administrative review reason.
+
+Use the operational source selector for both official and administrator-defined active boundaries. Use Demo for the separate academic partition. To test changes, check up to 25 versions in History across target records, then enable Use selected versions. Selected drafts, pending, verified or active versions replace active records for those targets only. Multiple overlapping choices can deliberately produce ambiguity. Clear the selection to return to current coverage. Inactive and archived versions must first be copied to a new draft.
+
+PostGIS checks coverage including edges. No municipality yields UNMATCHED. Multiple covering municipalities or wards require review as AMBIGUOUS. Positive uncertainty reaching an edge, including a hole, triggers MANUAL_REVIEW for an otherwise unique match. An uncovered ward area can use municipality-wide officers. A ward match admits that ward and municipality-wide officers. Inactive, suspended, unavailable and on-leave staff and non-officer roles are excluded. Order is active complaint count, least recent assignment with never-assigned first, then officer ID. No candidate requires administrative review.
+
+The simulator shares the routing decision and candidate selector with complaint assignment. It runs in a read-only repeatable-read transaction and takes no assignment locks. Simulation writes no complaints, notifications, assignments or workload changes. A later live decision can differ as eligible staff and workloads change. Demo coverage never feeds citizen routing.
+
+## Phase 8B postal routing
+
+In Boundary management > Simulator select PIN code based, or open Postal codes > Routing simulator. A six-digit PIN takes precedence over any visible point and skips geocoding. Clear it to use the map click, manual latitude and longitude or Use current location. GPS accuracy is in metres. Run Simulate PIN routing. Inspect provider, cache result, elapsed time, locality, PIN, current mapping version, municipality, ranked eligible officers and review explanation. Manual simulation and Controlled fixture labels identify synthetic results. The read-only business transaction runs after optional provider/cache access. No complaint is registered, officer updated or notification generated. Switch back to Boundary based to compare coverage independently.
