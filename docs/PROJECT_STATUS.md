@@ -1,5 +1,7 @@
 # Release status
 
+See the [pre-deployment stabilization report](testing/PREDEPLOYMENT_STABILIZATION.md) for resolved npm findings and measured CPU inference limits.
+
 Local academic demonstration. No public endpoints verified. See [deployment tests](testing/DEPLOYED_TESTING_REPORT.md) and [operating limits](deployment/DEPLOYMENT_GUIDE.md). Earlier phase notes below describe their own test environments.
 
 # CivicRoads status

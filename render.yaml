@@ -21,6 +21,8 @@ services:
         sync: false
       - key: PROTECTED_PROJECT_REF
         sync: false
+      - key: DEMO_DATABASE_NAME
+        value: civic_demo
       - key: DEMO_PROJECT_REF
         sync: false
       - key: FRONTEND_URL

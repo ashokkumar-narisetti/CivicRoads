@@ -1,4 +1,5 @@
 import './env';
+import { verifyDemoIdentity } from './academic';
 import { prisma } from './services/complaint.service';
 import { startWorker } from './services/routing-worker';
 import { monitor, parsed, profiling } from './performance';
@@ -70,7 +71,8 @@ app.use('/api/admin', adminRoutes);
 // Error Handling (Must be last)
 app.use(errorHandler);
 
-if (require.main === module) {
+async function start() {
+  await verifyDemoIdentity(prisma);
   const server = app.listen(PORT, () => console.log(JSON.stringify({event:'api_started',port:PORT})));
   const timer = process.env.ROUTING_WORKER === 'external' ? undefined : startWorker();
   const stop = () => {
@@ -83,3 +85,9 @@ if (require.main === module) {
   process.once('SIGTERM', stop);
   process.once('SIGINT', stop);
 }
+
+if (require.main === module) start().catch(async () => {
+  console.error(JSON.stringify({ event: 'startup_failed' }));
+  process.exitCode = 1;
+  await prisma.$disconnect();
+});

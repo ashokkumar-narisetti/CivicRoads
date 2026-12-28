@@ -13,7 +13,9 @@
 
 Use separate profiles, synthetic accounts and a permitted road image. Repeat on phone and desktop. Verify failed login, password change, suspension, origin rejection, session expiration and unauthorized municipality access. Record revision, UTC timestamps, status codes, latency, masked trace identifiers and aggregate counts. Keep reports, credentials, cookies and screenshots of private data outside Git.
 
-## Separate local evidence
+## Historical local evidence
+
+See the [stabilization report](PREDEPLOYMENT_STABILIZATION.md) for the updated dependency audit and concurrency checks.
 
 - Both TypeScript builds and Prisma validation passed. Lint reported 32 warnings and zero errors. A clean export passed npm ci --dry-run.
 - Two real-model predictions failed during the parallel run. After limiting test-file concurrency, CPU threads and waiting for model readiness, all 81 backend tests passed with zero skips. All 16 AI tests passed. This does not establish peak-load reliability.
