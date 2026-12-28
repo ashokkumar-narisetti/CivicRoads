@@ -1,0 +1,71 @@
+name: CivicRoads checks
+on:
+  push:
+    branches: [main, chore/production-readiness]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      database:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:55482:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: postgresql://postgres@127.0.0.1:55482/normalqa
+      DIRECT_URL: postgresql://postgres@127.0.0.1:55482/normalqa
+      VITE_API_URL: /api
+      VITE_ACADEMIC: "1"
+      TURBO_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan history with redaction
+        run: |
+          release=https://github.com/gitleaks/gitleaks/releases/download/v8.24.3
+          file=gitleaks_8.24.3_linux_x64.tar.gz
+          curl -fsSLO "$release/$file"
+          curl -fsSL "$release/gitleaks_8.24.3_checksums.txt" | grep " $file$" | sha256sum -c -
+          tar xzf "$file" gitleaks
+          ./gitleaks git --redact --log-opts=--all
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run generate -w @repo/database
+      - run: npx prisma validate --schema packages/database/prisma/schema.prisma
+      - run: npm run lint
+      - run: npm run build
+      - name: Create disposable databases and run model-independent suites
+        run: |
+          for name in normalqa gisqa postal8b; do
+            url="postgresql://postgres@127.0.0.1:55482/$name"
+            createdb -h 127.0.0.1 -p 55482 -U postgres "$name"
+            DATABASE_URL="$url" DIRECT_URL="$url" npx prisma migrate deploy --schema packages/database/prisma/schema.prisma
+          done
+          export TEST_DATABASE_URL="$DATABASE_URL"
+          export TEST_SPATIAL_DATABASE_URL=postgresql://postgres@127.0.0.1:55482/gisqa
+          export TEST_POSTAL_DATABASE_URL=postgresql://postgres@127.0.0.1:55482/postal8b
+          export JWT_SECRET="$(openssl rand -hex 48)"
+          NODE_ENV=test FRONTEND_URL=http://localhost:5173 npm test -w @repo/api
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Assessment regression without private model assets
+        working-directory: ai-service
+        run: |
+          pip install pydantic==2.12.5 python-dotenv==1.0.1
+          python -m unittest discover -s tests -p test_assessment.py
+      - name: Dependency review (block release on high findings)
+        run: npm audit --omit=dev --audit-level=high
