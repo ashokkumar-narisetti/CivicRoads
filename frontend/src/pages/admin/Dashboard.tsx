@@ -1,132 +1,193 @@
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, Legend } from 'recharts';
-
-const trendData = [
-  { name: 'Mon', new: 12, resolved: 8 },
-  { name: 'Tue', new: 19, resolved: 15 },
-  { name: 'Wed', new: 15, resolved: 22 },
-  { name: 'Thu', new: 22, resolved: 18 },
-  { name: 'Fri', new: 30, resolved: 25 },
-  { name: 'Sat', new: 10, resolved: 5 },
-  { name: 'Sun', new: 8, resolved: 12 },
-];
-
-const severityData = [
-  { name: 'Critical', count: 24, fill: '#E63946' }, // Signal Red
-  { name: 'High', count: 45, fill: '#F28F3B' },
-  { name: 'Medium', count: 86, fill: '#FFC93C' }, // Road Marking Yellow
-  { name: 'Low', count: 120, fill: '#2451B7' }, // Trust Blue
-];
-
-export default function AdminDashboard() {
+import { useState } from 'react';
+import { Suspense, lazy } from 'react';
+const Hotspots = lazy(() => import('./Hotspots'));
+import { Chart } from '../officer/Dashboard';
+import type { Summary } from '../officer/Portal';
+import { card, title, money, label, Filters, Pending, Table, usePortal, type Params } from './Common';
+type Group = {
+  name: string;
+  total: number;
+  completed: number;
+  open: number;
+  actual: number | null;
+  resolution: number;
+  overdue: number;
+  latitude: number;
+  longitude: number;
+};
+type Data = Omit<Summary, 'wards'> & {
+  ai: Record<string, string | number | null>;
+  ready: boolean;
+  directory: Record<string, number>;
+  cities: Group[];
+  wards: Group[];
+  officers: Group[];
+  contractors: Group[];
+  trends: Group[];
+  outcomes: Group[];
+  points: Group[];
+  repairHours: number;
+  openOrders: number;
+  unassigned: number;
+  actualMinusVerified: number;
+  verifiedMin: number;
+  verifiedMax: number;
+};
+function Cards({ values }: { values: Record<string, number | string | null> }) {
+  return (
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      {Object.entries(values).map(([k, v]) => (
+        <section key={k} className={card + ' break-words'}>
+          <p className="text-sm text-slate-500">{label(k)}</p>
+          <strong className="text-xl text-navy">{v ?? 'Unavailable'}</strong>
+        </section>
+      ))}
+    </div>
+  );
+}
+export default function Dashboard({ mode = 'dashboard' }: { mode?: string }) {
+  const [params, set] = useState<Params>({});
+  const { data: s, error } = usePortal<Data>('/admin/' + mode, params);
+  const ai = mode === 'ai/metrics';
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-display font-bold text-navy">Analytics Overview</h1>
-          <p className="text-sm text-slate-500 mt-1">Real-time metrics across all municipalities</p>
-        </div>
-        <div className="flex gap-2">
-          <select className="border border-slate-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue bg-white">
-            <option>Last 7 Days</option>
-            <option>Last 30 Days</option>
-            <option>This Year</option>
-          </select>
-          <button className="bg-blue text-white px-4 py-2 rounded text-sm font-semibold hover:bg-blue/90 transition-colors shadow-sm focus-ring">
-            Export Report
-          </button>
-        </div>
-      </div>
-
-      {/* KPI Cards */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-white p-6 rounded shadow-sm border border-slate-200">
-          <p className="text-slate-500 text-sm font-semibold mb-1">Total Complaints</p>
-          <p className="text-3xl font-display font-bold text-navy">1,245</p>
-          <p className="text-xs text-emerald-600 mt-2 font-medium flex items-center gap-1">
-            ↑ 12% vs last week
-          </p>
-        </div>
-        <div className="bg-white p-6 rounded shadow-sm border border-slate-200">
-          <p className="text-slate-500 text-sm font-semibold mb-1">Resolved (30d)</p>
-          <p className="text-3xl font-display font-bold text-blue">892</p>
-          <p className="text-xs text-slate-400 mt-2 font-medium">71% resolution rate</p>
-        </div>
-        <div className="bg-white p-6 rounded shadow-sm border border-slate-200">
-          <p className="text-slate-500 text-sm font-semibold mb-1">Avg Resolution Time</p>
-          <p className="text-3xl font-display font-bold text-navy font-mono">4.2 <span className="text-lg">days</span></p>
-          <p className="text-xs text-emerald-600 mt-2 font-medium">↓ 0.5 days vs last month</p>
-        </div>
-        <div className="bg-white p-6 rounded shadow-sm border border-slate-200 border-t-4 border-t-red">
-          <p className="text-slate-500 text-sm font-semibold mb-1">Critical Backlog</p>
-          <p className="text-3xl font-display font-bold text-red">14</p>
-          <p className="text-xs text-red mt-2 font-medium flex items-center gap-1">
-            Requires immediate attention
-          </p>
-        </div>
-      </div>
-
-      {/* Charts Row */}
-      <div className="grid lg:grid-cols-3 gap-6">
-        {/* Trend Chart */}
-        <div className="lg:col-span-2 bg-white rounded shadow-sm border border-slate-200 p-6">
-          <h2 className="font-bold text-navy mb-6">Complaint Trends</h2>
-          <div className="h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={trendData} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 12}} dy={10} />
-                <YAxis axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 12}} />
-                <Tooltip 
-                  contentStyle={{ borderRadius: '6px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                  cursor={{stroke: '#e2e8f0', strokeWidth: 2}}
+      <h1 className={title}>
+        {ai ? 'AI monitoring' : mode === 'analytics' ? 'System analytics' : 'Administrator dashboard'}
+      </h1>
+      <Filters value={params} set={set} />
+      {!s ? (
+        <Pending error={error} />
+      ) : (
+        <>
+          <p className="text-sm text-slate-600">Submissions / {s.period}</p>
+          {!s.total && <p className={card}>No complaints match these filters.</p>}
+          {ai ? (
+            <>
+              <p className={card}>
+                Inference service {s.ready ? 'ready' : 'unavailable'}. Confidence is a detection score, not
+                model accuracy. No evaluation artifacts supplied. Incorrect detection flags indicate possible
+                false positives. Higher officer counts indicate possible misses.
+              </p>
+              <Cards values={s.ai} />
+              <div className="grid lg:grid-cols-2 gap-5">
+                {['detections', 'confidence', 'latency', 'failed'].map((x, i) => (
+                  <Chart
+                    key={x}
+                    heading={
+                      ['Detection volume', 'Mean confidence', 'Mean inference time (ms)', 'Failed requests'][
+                        i
+                      ]
+                    }
+                    rows={s.trends}
+                    keys={[x]}
+                  />
+                ))}
+              </div>
+            </>
+          ) : (
+            <>
+              <Cards
+                values={{
+                  totalComplaints: s.total,
+                  newSubmissions: s.submitted,
+                  underReview: s.review,
+                  repairAssigned: s.assigned,
+                  inProgress: s.progress,
+                  completed: s.completed,
+                  rejected: s.rejected,
+                  unassigned: s.unassigned,
+                  severe: s.severe,
+                  potholes: s.ai.potholes,
+                  pendingInference: s.ai.pending,
+                  failedInference: s.ai.failed,
+                  pendingOrders: s.openOrders,
+                  overdueOrders: s.overdue,
+                  averageResolutionHours: s.hours,
+                  averageRepairHours: s.repairHours,
+                  resolutionRate: s.total ? s.resolution + '%' : null,
+                }}
+              />
+              <h2 className="font-bold text-navy">Repair expenditure / INR</h2>
+              <Cards
+                values={{
+                  preliminaryRange: s.low == null ? null : money(s.low) + ' to ' + money(s.high),
+                  verifiedRange:
+                    s.verifiedMin == null ? null : money(s.verifiedMin) + ' to ' + money(s.verifiedMax),
+                  actual: money(s.actual),
+                  actualMinusVerified: money(s.actualMinusVerified),
+                }}
+              />
+              <p className="text-sm">
+                Difference uses paired point estimates only. Excluded {s.demoCount} demonstration estimates.
+              </p>
+              <h2 className="font-bold text-navy">Current directory / system-wide</h2>
+              <Cards
+                values={{
+                  activeMunicipalities: s.directory.municipalities,
+                  activeWards: s.directory.wards,
+                  activeOfficers: s.directory.officers,
+                  availableEngineers: s.directory.engineers,
+                  registeredContractors: s.directory.contractors,
+                }}
+              />
+              <div className="grid lg:grid-cols-2 gap-5">
+                <Chart
+                  heading="Complaint growth and resolution"
+                  rows={s.months}
+                  keys={['submitted', 'resolved']}
                 />
-                <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
-                <Line type="monotone" name="New Reports" dataKey="new" stroke="#1B2430" strokeWidth={3} dot={{r: 4, strokeWidth: 2}} activeDot={{r: 6}} />
-                <Line type="monotone" name="Resolved" dataKey="resolved" stroke="#2451B7" strokeWidth={3} dot={{r: 4, strokeWidth: 2}} activeDot={{r: 6}} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* Severity Chart */}
-        <div className="bg-white rounded shadow-sm border border-slate-200 p-6">
-          <h2 className="font-bold text-navy mb-6">Severity Distribution</h2>
-          <div className="h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={severityData} margin={{ top: 5, right: 0, bottom: 5, left: -20 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 12}} dy={10} />
-                <YAxis axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 12}} />
-                <Tooltip 
-                  cursor={{fill: '#f1f5f9'}}
-                  contentStyle={{ borderRadius: '6px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                <Chart heading="Submission trends" rows={s.trends} keys={['total', 'unassigned']} />
+                <Chart heading="Municipalities" rows={s.cities} keys={['total']} />
+                <Chart heading="Officer workload" rows={s.officers} keys={['open', 'completed']} />
+                <Chart heading="Expenditure by completion month (INR)" rows={s.months} keys={['actual']} />
+                <Chart
+                  heading="Current workload"
+                  rows={
+                    s.total
+                      ? [
+                          { name: 'Pending', value: s.pending },
+                          { name: 'Completed', value: s.completed },
+                        ]
+                      : []
+                  }
+                  keys={['value']}
                 />
-                <Bar dataKey="count" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+              </div>
+              {(['cities', 'wards', 'officers', 'contractors'] as const).map((k) => (
+                <Table
+                  key={k}
+                  head={[label(k), 'Total', 'Open', 'Completed', 'Resolution %', 'Overdue', 'Actual INR']}
+                  rows={s[k].map((g) => [
+                    g.name,
+                    g.total,
+                    g.open,
+                    g.completed,
+                    g.resolution,
+                    g.overdue,
+                    money(g.actual),
+                  ])}
+                />
+              ))}
+              {mode === 'analytics' && s.points.length > 0 && (
+                <section className={card}>
+                  <h2 className="font-bold">Repeated locations / approximate 0.001 degree cells</h2>
+                  <Table
+                    head={['Coordinates', 'Reports']}
+                    rows={s.points.filter((x) => x.total > 1).map((x) => [x.name, x.total])}
+                  />
+                  <Suspense fallback={<p>Loading map...</p>}>
+                    <Hotspots key={JSON.stringify(params)} points={s.points} />
+                  </Suspense>
+                </section>
+              )}
+            </>
+          )}
+          <div className="grid lg:grid-cols-2 gap-5">
+            <Chart heading="Verification outcomes" rows={s.outcomes} keys={['total']} />
+            <Chart heading="Visual severity" rows={s.severities} keys={['value']} />
           </div>
-        </div>
-      </div>
-
-      {/* Secondary Metrics */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-         <div className="bg-white p-6 rounded shadow-sm border border-slate-200">
-          <p className="text-slate-500 text-sm font-semibold mb-1">Total Estimated Cost</p>
-          <p className="text-2xl font-mono font-bold text-navy">₹4.2M</p>
-        </div>
-        <div className="bg-white p-6 rounded shadow-sm border border-slate-200">
-          <p className="text-slate-500 text-sm font-semibold mb-1">Total Municipalities</p>
-          <p className="text-2xl font-mono font-bold text-navy">128</p>
-        </div>
-        <div className="bg-white p-6 rounded shadow-sm border border-slate-200">
-          <p className="text-slate-500 text-sm font-semibold mb-1">Active Officers</p>
-          <p className="text-2xl font-mono font-bold text-navy">342</p>
-        </div>
-        <div className="bg-white p-6 rounded shadow-sm border border-slate-200">
-          <p className="text-slate-500 text-sm font-semibold mb-1">AI Accuracy Rate</p>
-          <p className="text-2xl font-mono font-bold text-navy">94.8%</p>
-        </div>
-      </div>
+        </>
+      )}
     </div>
   );
 }

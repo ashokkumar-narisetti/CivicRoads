@@ -46,17 +46,17 @@ export default function LandingPage() {
           
           <div className="relative z-10 max-w-5xl mx-auto">
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight drop-shadow-md">
-              Report a damaged road. We detect it, assess it, and route it to the right municipal officer.
+              Report a pothole and follow its progress with your tracking ID.
             </h1>
             <p className="text-xl text-white/90 mb-10 max-w-3xl mx-auto drop-shadow">
-              A fast, AI-powered public service to keep our civic infrastructure safe and functional. No account required.
+              A fast, public service to keep our civic infrastructure safe and functional. No account required.
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-4 mb-16">
               <Link 
                 to="/report" 
                 className="bg-yellow text-navy px-8 py-4 rounded font-semibold text-lg hover:bg-[#F2BD35] transition-colors focus-ring shadow-sm"
               >
-                Report a Defect
+                Report a Pothole
               </Link>
               <Link 
                 to="/track" 
@@ -75,9 +75,9 @@ export default function LandingPage() {
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <h2 className="text-2xl md:text-3xl font-display font-bold text-navy mb-6">Built for Transparency & Speed</h2>
             <p className="text-lg text-slate leading-relaxed">
-              Citizens simply report road damage by taking a photo. An automated AI model detects the defect, assesses its severity, and estimates repair costs. 
-              The report is instantly routed to the correct municipal officer based on GPS coordinates—with no manual sorting needed. 
-              You can track progress transparently using your Complaint ID, without ever needing to create an account.
+              Submit a pothole photo and confirm its location.
+              Reports can remain unassigned while the responsible municipality is identified.
+              You can track progress transparently using your tracking ID, without ever needing to create an account.
             </p>
           </div>
         </section>
@@ -95,7 +95,7 @@ export default function LandingPage() {
               <div className="relative flex flex-col md:flex-row items-start md:items-center md:justify-between group">
                 <div className="md:w-5/12 text-left md:text-right order-2 md:order-1 pl-20 md:pl-0 pr-0 md:pr-12 pt-2 md:pt-0">
                   <h3 className="text-xl font-bold text-navy mb-2">01. Snap a Photo</h3>
-                  <p className="text-slate">Take or upload a clear photo of the damaged road or pothole.</p>
+                  <p className="text-slate">Use your camera to take a clear photo of the pothole.</p>
                 </div>
                 <div className="absolute left-0 md:left-1/2 transform md:-translate-x-1/2 w-16 h-16 bg-concrete border-2 border-navy rounded-full flex items-center justify-center z-10 group-hover:bg-yellow transition-colors">
                   <Camera className="text-navy w-6 h-6" />
@@ -111,15 +111,15 @@ export default function LandingPage() {
                 </div>
                 <div className="md:w-5/12 text-left order-3 pl-20 md:pl-12 pt-2 md:pt-0">
                   <h3 className="text-xl font-bold text-navy mb-2">02. Auto-Location</h3>
-                  <p className="text-slate">Your location is captured automatically via GPS to ensure accurate routing.</p>
+                  <p className="text-slate">Use GPS or enter coordinates and confirm the location.</p>
                 </div>
               </div>
 
               {/* Step 03 */}
               <div className="relative flex flex-col md:flex-row items-start md:items-center md:justify-between group">
                 <div className="md:w-5/12 text-left md:text-right order-2 md:order-1 pl-20 md:pl-0 pr-0 md:pr-12 pt-2 md:pt-0">
-                  <h3 className="text-xl font-bold text-navy mb-2">03. AI Assessment</h3>
-                  <p className="text-slate">Our AI detects the defect and estimates severity and repair cost instantly.</p>
+                  <h3 className="text-xl font-bold text-navy mb-2">03. Confirmation</h3>
+                  <p className="text-slate">Save the tracking ID returned after submission.</p>
                 </div>
                 <div className="absolute left-0 md:left-1/2 transform md:-translate-x-1/2 w-16 h-16 bg-concrete border-2 border-navy rounded-full flex items-center justify-center z-10 group-hover:bg-yellow transition-colors">
                   <Cpu className="text-navy w-6 h-6" />
@@ -134,8 +134,8 @@ export default function LandingPage() {
                   <Send className="text-navy w-6 h-6" />
                 </div>
                 <div className="md:w-5/12 text-left order-3 pl-20 md:pl-12 pt-2 md:pt-0">
-                  <h3 className="text-xl font-bold text-navy mb-2">04. Instant Routing</h3>
-                  <p className="text-slate">Your complaint is instantly routed to the correct municipal officer.</p>
+                  <h3 className="text-xl font-bold text-navy mb-2">04. Municipality Review</h3>
+                  <p className="text-slate">Check your report for municipality assignment updates.</p>
                 </div>
               </div>
 
@@ -143,7 +143,7 @@ export default function LandingPage() {
               <div className="relative flex flex-col md:flex-row items-start md:items-center md:justify-between group">
                 <div className="md:w-5/12 text-left md:text-right order-2 md:order-1 pl-20 md:pl-0 pr-0 md:pr-12 pt-2 md:pt-0">
                   <h3 className="text-xl font-bold text-navy mb-2">05. Track Progress</h3>
-                  <p className="text-slate">Check status updates anytime using your unique Complaint ID or mobile number.</p>
+                  <p className="text-slate">Check status updates anytime using your tracking ID.</p>
                 </div>
                 <div className="absolute left-0 md:left-1/2 transform md:-translate-x-1/2 w-16 h-16 bg-concrete border-2 border-navy rounded-full flex items-center justify-center z-10 group-hover:bg-yellow transition-colors">
                   <Search className="text-navy w-6 h-6" />
@@ -172,11 +172,11 @@ export default function LandingPage() {
               </li>
               <li className="flex gap-3">
                 <span className="text-yellow font-mono">03</span>
-                <span>Provide a valid mobile number—it's used to securely look up your status.</span>
+                <span>Keep your tracking ID private.</span>
               </li>
               <li className="flex gap-3">
                 <span className="text-yellow font-mono">04</span>
-                <span>Submit only one defect per complaint for accurate AI estimation.</span>
+                <span>Report one location per complaint.</span>
               </li>
             </ul>
           </div>
@@ -192,12 +192,12 @@ export default function LandingPage() {
             <div className="hidden md:block w-px h-6 bg-navy/20"></div>
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-6 h-6" />
-              <span>Automatically routed to the verified local authority.</span>
+              <span>Track municipality assignment online.</span>
             </div>
             <div className="hidden md:block w-px h-6 bg-navy/20"></div>
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-6 h-6" />
-              <span>Full status transparency via Complaint ID.</span>
+              <span>Track with your ID.</span>
             </div>
           </div>
         </section>
@@ -214,7 +214,7 @@ export default function LandingPage() {
               <span className="font-display font-bold text-lg text-navy">CivicRoads</span>
             </div>
             <p className="text-sm text-slate">
-              Automated road defect detection and reporting infrastructure.
+              Pothole reporting and tracking.
             </p>
           </div>
           
@@ -222,7 +222,7 @@ export default function LandingPage() {
             <div>
               <h4 className="font-bold text-navy mb-4">Quick Links</h4>
               <ul className="space-y-2 text-sm text-slate">
-                <li><Link to="/report" className="hover:text-navy transition-colors focus-ring rounded">Report a Defect</Link></li>
+                <li><Link to="/report" className="hover:text-navy transition-colors focus-ring rounded">Report a Pothole</Link></li>
                 <li><Link to="/track" className="hover:text-navy transition-colors focus-ring rounded">Track Complaint</Link></li>
               </ul>
             </div>

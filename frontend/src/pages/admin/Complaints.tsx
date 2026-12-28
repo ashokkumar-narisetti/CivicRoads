@@ -1,133 +1,386 @@
 import { useState } from 'react';
-import { Search, Filter, Eye, AlertTriangle, Truck, CheckCircle2, Clock, FileSearch } from 'lucide-react';
-import clsx from 'clsx';
-
-// Mock Data
-const COMPLAINTS = [
-  { id: 'RD2026101', date: '2026-08-05 09:30', citizen: 'Aarav Patel', mobile: '+9198***432', municipality: 'Central District Admin', officer: 'Rajesh Kumar', defectType: 'Pothole', severity: 'CRITICAL', cost: '₹4,500', status: 'SUBMITTED' },
-  { id: 'RD2026102', date: '2026-08-04 14:15', citizen: 'Neha Gupta', mobile: '+9198***112', municipality: 'South Zone Municipality', officer: 'Priya Sharma', defectType: 'Cracked Road', severity: 'MEDIUM', cost: '₹12,000', status: 'IN_PROGRESS' },
-  { id: 'RD2026103', date: '2026-08-03 11:45', citizen: 'Rahul Verma', mobile: '+9198***999', municipality: 'Central District Admin', officer: 'Rajesh Kumar', defectType: 'Waterlogging', severity: 'HIGH', cost: '₹8,500', status: 'ASSIGNED' },
-  { id: 'RD2026104', date: '2026-08-01 16:20', citizen: 'Kiran Desai', mobile: '+9198***777', municipality: 'Noida Authority', officer: 'Vikram Reddy', defectType: 'Pothole', severity: 'LOW', cost: '₹2,000', status: 'COMPLETED' },
-];
-
-const StatusBadge = ({ status }: { status: string }) => {
-  switch (status) {
-    case 'SUBMITTED': return <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 flex items-center gap-1 w-fit"><Clock className="w-3 h-3"/> Submitted</span>;
-    case 'UNDER_REVIEW': return <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-50 text-purple-700 flex items-center gap-1 w-fit"><FileSearch className="w-3 h-3"/> Under Review</span>;
-    case 'ASSIGNED': return <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue/10 text-blue flex items-center gap-1 w-fit"><AlertTriangle className="w-3 h-3"/> Assigned</span>;
-    case 'IN_PROGRESS': return <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-yellow/20 text-navy flex items-center gap-1 w-fit"><Truck className="w-3 h-3"/> In Progress</span>;
-    case 'COMPLETED': return <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 flex items-center gap-1 w-fit"><CheckCircle2 className="w-3 h-3"/> Completed</span>;
-    default: return null;
-  }
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { ComplaintView } from '../officer/ComplaintDetails';
+import type { Detail } from '../officer/Workflow';
+import {
+  Filters,
+  Pager,
+  Table,
+  Pending,
+  api,
+  field,
+  card,
+  title,
+  button,
+  stamp,
+  money,
+  useList,
+  useTask,
+  Options,
+  usePortal,
+  type Params,
+} from './Common';
+type Row = {
+  code: string;
+  location: string;
+  latitude: number;
+  longitude: number;
+  image: string;
+  accuracy: number;
+  municipality: string;
+  ward: string;
+  officer: string;
+  status: string;
+  createdAt: string;
+  severity: string;
+  count: number;
+  verifiedSeverity: string;
+  low: number;
+  high: number;
+  demo: boolean;
+  verified: number;
+  verifiedMin: number;
+  verifiedMax: number;
+  actual: number;
+  ai: string;
+  routing: string;
+  reason: string;
+  order: string;
+  work: string;
+  assignedAt: string;
+  priority: string;
+  assignee: string;
+  expectedAt: string;
+  instructions: string;
+  overdue: boolean;
 };
-
-export default function Complaints() {
-  const [searchTerm, setSearchTerm] = useState('');
-
+export default function Complaints({
+  orders = false,
+  review = false,
+}: {
+  orders?: boolean;
+  review?: boolean;
+}) {
+  const [query] = useSearchParams();
   return (
-    <div className="space-y-6 max-w-full">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-display font-bold text-navy">Master Complaint Registry</h1>
-          <p className="text-sm text-slate-500 mt-1">Global view of all road defect reports across the state.</p>
-        </div>
-        <button className="bg-white border border-slate-300 text-navy px-4 py-2 rounded text-sm font-semibold hover:bg-slate-50 transition-colors shadow-sm focus-ring flex items-center gap-2">
-          Export Selection
+    <Registry
+      key={query.toString() + orders + review}
+      q={query.get('q') || ''}
+      orders={orders}
+      review={review}
+    />
+  );
+}
+function Registry({ orders, review, q }: { orders: boolean; review: boolean; q: string }) {
+  const [params, set] = useState<Params>({ q }),
+    [page, go] = useState(1),
+    [queue, toggle] = useState(review);
+  const { data, error } = usePortal<{ rows: Row[]; total: number }>(
+    '/admin/' + (orders ? 'work-orders' : queue ? 'complaints/unassigned' : 'complaints'),
+    { ...params, page },
+  );
+  return (
+    <div className="space-y-5">
+      <h1 className={title}>
+        {orders ? 'Work orders' : review ? 'Assignment review' : 'Complaint registry'}
+      </h1>
+      {review&&<Link className={button} to="/admin/postal?tab=Review">Postal routing review</Link>}
+      {orders ? (
+        <p>Dates filter the order assignment date.</p>
+      ) : (
+        <button
+          className={button}
+          onClick={() => {
+            toggle(!queue);
+            go(1);
+          }}
+        >
+          {queue ? 'Show all complaints' : 'Review unassigned'}
         </button>
-      </div>
-
-      <div className="bg-white rounded shadow-sm border border-slate-200 overflow-hidden flex flex-col">
-        {/* Toolbar & Filters */}
-        <div className="p-4 border-b border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between bg-slate-50 gap-4">
-          <div className="relative w-full max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-            <input 
-              type="text" 
-              placeholder="Search ID, Citizen, or Phone..." 
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded text-sm focus:outline-none focus:border-blue focus:ring-1 focus:ring-blue"
-            />
-          </div>
-          <div className="flex flex-wrap gap-2 w-full sm:w-auto">
-            <button className="flex items-center gap-2 px-3 py-2 border border-slate-300 rounded text-sm bg-white hover:bg-slate-50 font-medium text-slate-600 focus-ring">
-              <Filter className="w-4 h-4" /> Filters
-            </button>
-            <select className="border border-slate-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue bg-white hidden md:block">
-              <option>All Municipalities</option>
-            </select>
-            <select className="border border-slate-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue bg-white hidden md:block">
-              <option>All Statuses</option>
-            </select>
-          </div>
-        </div>
-
-        {/* Advanced Data Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm whitespace-nowrap">
-            <thead className="bg-white border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px] font-bold">
-              <tr>
-                <th className="px-6 py-4">Complaint ID & Date</th>
-                <th className="px-6 py-4">Citizen</th>
-                <th className="px-6 py-4">Jurisdiction & Officer</th>
-                <th className="px-6 py-4">AI Assessment</th>
-                <th className="px-6 py-4">Status</th>
-                <th className="px-6 py-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {COMPLAINTS.map((complaint) => (
-                <tr key={complaint.id} className="hover:bg-slate-50/50 transition-colors">
-                  <td className="px-6 py-4">
-                    <p className="font-bold font-mono text-navy text-base">{complaint.id}</p>
-                    <p className="text-xs text-slate-400 font-mono mt-0.5">{complaint.date}</p>
-                  </td>
-                  <td className="px-6 py-4">
-                    <p className="font-semibold text-slate-700">{complaint.citizen}</p>
-                    <p className="text-xs text-slate-400 font-mono mt-0.5">{complaint.mobile}</p>
-                  </td>
-                  <td className="px-6 py-4">
-                    <p className="font-medium text-navy text-xs">{complaint.municipality}</p>
-                    <p className="text-xs text-blue font-semibold mt-0.5">OFC: {complaint.officer}</p>
-                  </td>
-                  <td className="px-6 py-4">
-                    <div className="flex flex-col gap-1">
-                      <p className="font-medium text-slate-700 text-xs">{complaint.defectType}</p>
-                      <div className="flex gap-2 items-center">
-                        <span className={clsx("text-[10px] font-bold font-mono uppercase", 
-                          complaint.severity === 'CRITICAL' ? 'text-red' : 
-                          complaint.severity === 'HIGH' ? 'text-[#F28F3B]' : 
-                          complaint.severity === 'MEDIUM' ? 'text-yellow' : 'text-blue'
-                        )}>
-                          {complaint.severity}
-                        </span>
-                        <span className="text-[10px] font-mono text-slate-400">{complaint.cost}</span>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4">
-                    <StatusBadge status={complaint.status} />
-                  </td>
-                  <td className="px-6 py-4 text-right">
-                    <button className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue border border-blue/30 bg-blue/5 hover:bg-blue/10 px-3 py-1.5 rounded transition-colors focus-ring">
-                      <Eye className="w-3.5 h-3.5" /> View Details
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        
-        {/* Pagination */}
-        <div className="p-4 border-t border-slate-200 flex items-center justify-between text-sm text-slate-500 bg-slate-50">
-          <div>Showing 1 to 4 of 1,245 entries</div>
-          <div className="flex gap-1">
-            <button className="px-3 py-1.5 border border-slate-300 rounded bg-white hover:bg-slate-50 disabled:opacity-50 focus-ring font-medium">Previous</button>
-            <button className="px-3 py-1.5 border border-slate-300 rounded bg-white hover:bg-slate-50 disabled:opacity-50 focus-ring font-medium">Next</button>
-          </div>
-        </div>
-      </div>
+      )}
+      <Filters
+        registry
+        orders={orders}
+        value={params}
+        set={(p) => {
+          go(1);
+          set(p);
+        }}
+      />
+      {!data ? (
+        <Pending error={error} />
+      ) : (
+        <>
+          <Table
+            head={[
+              'Complaint',
+              'Municipality / Ward',
+              'Officer',
+              'Status',
+              'Potholes / Severity',
+              'Preliminary',
+              'Verified',
+              'Actual',
+              'AI / Routing',
+              'Work order',
+              'Expected',
+            ]}
+            rows={data.rows.map((r) => [
+              <Link key="record" className="text-blue block font-semibold min-w-32" to={'/admin/complaints/' + r.code}>
+                {r.code}
+                <small className="block">{stamp(r.createdAt)}</small>
+                {queue && (
+                  <>
+                    <img
+                      loading="lazy"
+                      width={144}
+                      height={96}
+                      className="w-36 rounded aspect-[3/2] object-cover"
+                      src={r.image.replace(
+                        /^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(?=v\d+\/)/,
+                        '$1w_288,h_192,c_fill,q_auto,f_auto/',
+                      )}
+                      alt="Road"
+                    />
+                    {r.location} / {r.latitude}, {r.longitude} / Accuracy {r.accuracy ?? '-'} m
+                  </>
+                )}
+              </Link>,
+              [r.municipality, r.ward].filter(Boolean).join(' / ') || 'Unmatched',
+              r.officer || 'Unassigned',
+              r.status,
+              (r.count ?? '-') + ' / ' + (r.severity || '-'),
+              (r.demo ? 'Demo ' : '') + money(r.low) + (r.high != null ? ' to ' + money(r.high) : ''),
+              [
+                r.verifiedSeverity,
+                r.verifiedMin === r.verifiedMax
+                  ? money(r.verifiedMin)
+                  : money(r.verifiedMin) + ' to ' + money(r.verifiedMax),
+              ].join(' '),
+              money(r.actual),
+              <div key="state">
+                {r.ai} / {r.routing}
+                <p>{r.reason}</p>
+              </div>,
+              r.order && (
+                <div key="actions" className="min-w-48">
+                  {r.order} / {r.work}
+                  <p>
+                    {r.assignee} / {r.priority}
+                  </p>
+                  {stamp(r.assignedAt)}
+                  <p>{r.instructions}</p>
+                </div>
+              ),
+              (r.overdue ? 'Overdue ' : '') + stamp(r.expectedAt),
+            ])}
+          />
+          <Pager page={page} set={go} total={data.total} />
+        </>
+      )}
     </div>
+  );
+}
+type RecordDetail = Detail & {
+  municipalityId: string;
+  assignedOfficerId: string;
+  routingReason: string;
+  routingRevision: number;
+  notes: { admin: { name: string }; text: string; createdAt: string }[];
+  audit: { id: string; name: string; event: string; dt: string; previous: unknown; updated: unknown }[];
+};
+export function Inspection() {
+  const { id } = useParams(),
+    task = useTask(),
+    path = '/admin/complaints/' + encodeURIComponent(id!);
+  const { data: r, error } = usePortal<RecordDetail>(path, {}, task.version);
+  if (!r) return <Pending error={error} />;
+  const w = r.workOrder;
+  return (
+    <>
+      {task.status}
+      <ComplaintView
+        admin
+        report={r}
+        panel={
+          <>
+            {w && (
+              <section className={card}>
+                <strong>
+                  {w.code} / {w.priority}
+                </strong>
+                <p>{w.instructions}</p>
+                <p>
+                  {w.engineer?.name || w.contractor?.name} / Due {stamp(w.expectedAt)}
+                </p>
+                <p>
+                  Order estimate {money(w.estimatedCost)} / Actual {money(w.actualCost)}
+                </p>
+                <p>{w.repairDescription}</p>
+              </section>
+            )}
+            {!['REJECTED', 'COMPLETED'].includes(r.status) && (
+              <Assign key={r.routingRevision} r={r} task={task} path={path} />
+            )}
+            <section className={card}>
+              <h2 className="font-bold">Internal administrative notes</h2>
+              {r.notes.map((n) => (
+                <p key={n.createdAt}>
+                  {stamp(n.createdAt)} / {n.admin.name} / {n.text}
+                </p>
+              ))}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const text = new FormData(e.currentTarget).get('text');
+                  task.run(() => api.post(path + '/notes', { text }));
+                }}
+              >
+                <textarea
+                  name="text"
+                  aria-label="Note"
+                  minLength={3}
+                  required
+                  className={field + ' w-full'}
+                />
+                <button className={button} disabled={task.busy}>
+                  Add note
+                </button>
+              </form>
+            </section>
+            <section className={card + ' break-words text-sm'}>
+              <h2 className="font-bold">Field measurements</h2>
+              {r.inspections.map((x) => (
+                <p key={x.createdAt}>
+                  {stamp(x.inspectedAt)} / Area {x.areaSqM || '-'} m2 / Dimensions{' '}
+                  {[x.lengthM, x.widthM, x.averageDepthM].join(' x ')} m / Rate {money(x.rate)} / Fixed{' '}
+                  {money(x.charges)} / Estimate {money(x.estimate)}
+                </p>
+              ))}
+              <h2 className="font-bold">Audit history</h2>
+              {r.audit.map((x) => (
+                <details key={x.id}>
+                  <summary>
+                    {stamp(x.dt)} / {x.name} / {x.event}
+                  </summary>
+                  {JSON.stringify(x.previous)} to {JSON.stringify(x.updated)}
+                </details>
+              ))}
+            </section>
+          </>
+        }
+      />
+    </>
+  );
+}
+function Assign({ r, task, path }: { r: RecordDetail; task: ReturnType<typeof useTask>; path: string }) {
+  const [city, set] = useState(r.municipalityId || ''),
+    [ward, change] = useState(r.wardId || '');
+  const cities = useList('municipalities').data,
+    wards = useList('wards').data,
+    people = useList('officers').data;
+  const eligible = people?.filter(
+    (x) =>
+      x.municipalityId === city &&
+      x.isActive &&
+      !x.suspended &&
+      x.isAvailable &&
+      !x.onLeave &&
+      (!x.wardId || x.wardId === ward) &&
+      x.id !== r.assignedOfficerId,
+  );
+  return (
+    <form
+      className={card + ' text-sm'}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const { reason, officerId } = Object.fromEntries(new FormData(e.currentTarget));
+        if (
+          confirm(
+            'Transfer ' +
+              r.complaintCode +
+              ' from ' +
+              (r.assignedOfficer?.name || 'unassigned') +
+              ' to ' +
+              people?.find((x) => x.id === officerId)?.name +
+              ' in ' +
+              cities?.find((c) => c.id === city)?.name +
+              '? ' +
+              reason,
+          )
+        )
+          task.run(
+            () =>
+              api.post(path + '/assignment', {
+                municipalityId: city,
+                wardId: ward || undefined,
+                officerId,
+                reason,
+                revision: r.routingRevision,
+                preserveOrder: !!r.workOrder,
+              }),
+            'Assignment recorded',
+          );
+      }}
+    >
+      <h2 className="font-bold text-navy">Manual assignment</h2>
+      <p>{r.routingReason}</p>
+      <label className="block">
+        Municipality
+        <select
+          aria-label="Municipality"
+          className={field + ' block w-full'}
+          disabled={!!r.workOrder}
+          value={city}
+          required
+          onChange={(e) => {
+            set(e.target.value);
+            change('');
+          }}
+        >
+          <option value="">Select jurisdiction</option>
+          <Options rows={cities?.filter((x) => x.isActive)} />
+        </select>
+      </label>
+      <label className="block">
+        Ward
+        <select
+          className={field + ' block w-full'}
+          disabled={!!r.workOrder}
+          value={ward}
+          onChange={(e) => change(e.target.value)}
+        >
+          <option value="">No ward</option>
+          <Options rows={wards?.filter((x) => x.municipalityId === city && x.isActive)} />
+        </select>
+      </label>
+      <select
+        key={city + ward}
+        aria-label="Eligible officer"
+        name="officerId"
+        className={field + ' w-full'}
+        required
+      >
+        <option value="">Select available officer</option>
+        {eligible?.map((p) => (
+          <option value={p.id} key={p.id}>
+            {p.name} / {p.employeeId} / {p._count.complaints} open
+          </option>
+        ))}
+      </select>
+      {!eligible?.length && <p>No eligible replacement selected. Leave pending until verified.</p>}
+      <textarea className={field + ' w-full'} placeholder="Assignment reason" name="reason" required />
+      {r.workOrder && (
+        <label className="block">
+          <input required type="checkbox" /> Preserve {r.workOrder.code}, jurisdiction and repair progress
+        </label>
+      )}
+      <button className={button} disabled={!eligible?.length || task.busy}>
+        Preview assignment
+      </button>{' '}
+      <Link className="text-blue" to="/admin/reassignment">
+        Leave unchanged
+      </Link>
+    </form>
   );
 }

@@ -63,3 +63,27 @@ wandb/
 *.engine
 dataset/
 datasets/
+
+# Private artifacts and generated reports
+*.pem
+*.key
+*.crt
+*.pfx
+*.p12
+*.dump
+*.sql.gz
+*.bak
+*.pdf
+*.xlsx
+*.zip
+*.log
+*.pth
+*.safetensors
+.vercel/
+.envrc
+.envrc.*
+performance/*.json
+performance/*.png
+coverage/
+uploads/
+/vercel.json

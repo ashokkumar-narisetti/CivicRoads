@@ -1,10 +1,19 @@
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  previewFeatures = ["relationJoins"]
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum AIStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
 }
 
 enum Severity {
@@ -28,65 +37,625 @@ enum Role {
   FIELD_ENGINEER
 }
 
+enum RoutingStatus {
+  PENDING
+  ASSIGNED
+  UNMATCHED
+  AMBIGUOUS
+  NO_OFFICER_AVAILABLE
+  MANUAL_REVIEW
+  FAILED
+}
+
+enum RoutingMethod {
+  PIN_CODE_BASED
+  POINT_IN_POLYGON
+  MANUAL_ADMIN_ASSIGNMENT
+}
+
+enum LocationSource {
+  DEVICE_GPS
+  MANUAL_MAP_SELECTION
+}
+
+model Ward {
+  boundaries       BoundaryVersion[]
+  shape            Unsupported("geometry")? @default(dbgenerated())
+  id               String                   @id @default(uuid())
+  wardNumber       String
+  wardName         String
+  municipalityId   String
+  municipality     Municipality             @relation(fields: [municipalityId], references: [id])
+  boundaryData     Json?
+  boundarySource   String?
+  boundaryVersion  String?
+  boundaryVerified Boolean                  @default(false)
+  isActive         Boolean                  @default(true)
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @default(now()) @updatedAt
+  officers         Officer[]
+  complaints       Complaint[]
+
+  @@unique([municipalityId, wardNumber])
+  @@index([shape], type: Gist, map: "Ward_shape_gist")
+}
+
 model Municipality {
-  id           String     @id @default(uuid())
-  name         String
-  district     String
-  boundaryData Json?      // For geo-lookup mapping
-  complaints   Complaint[]
-  officers     Officer[]
+  postalCodes        PostalVersion[]
+  boundaries         BoundaryVersion[]
+  administrativeType String?
+  contactEmail       String?
+  contactPhone       String?
+  providers          ContractorArea[]
+
+  contractors      Contractor[]
+  orders           WorkOrder[]
+  shape            Unsupported("geometry")? @default(dbgenerated())
+  code             String?                  @unique
+  state            String?
+  wards            Ward[]
+  boundarySource   String?
+  boundaryVersion  String?
+  boundaryVerified Boolean                  @default(false)
+  isActive         Boolean                  @default(true)
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @default(now()) @updatedAt
+  id               String                   @id @default(uuid())
+  name             String
+  district         String
+  boundaryData     Json? // For geo-lookup mapping
+  complaints       Complaint[]
+  officers         Officer[]
+
+  @@index([shape], type: Gist, map: "Municipality_shape_gist")
 }
 
 model Officer {
-  id             String       @id @default(uuid())
-  name           String
-  email          String       @unique
-  passwordHash   String
-  municipalityId String
-  role           Role         @default(OFFICER)
-  municipality   Municipality @relation(fields: [municipalityId], references: [id])
-  complaints     Complaint[]
+  joinedAt          DateTime?
+  verifications     ComplaintVerification[]
+  inspections       FieldInspection[]
+  createdOrders     WorkOrder[]             @relation("creator")
+  engineeringOrders WorkOrder[]             @relation("engineer")
+  workEvents        WorkOrderEvent[]
+  evidence          RepairEvidence[]
+  notifications     Notification[]
+  phone             String?
+  lastLoginAt       DateTime?
+  passwordChangedAt DateTime?
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @default(now()) @updatedAt
+  employeeId        String?                 @unique
+  designation       String?
+  isAvailable       Boolean                 @default(true)
+  isActive          Boolean                 @default(true)
+  onLeave           Boolean                 @default(false)
+  suspended         Boolean                 @default(false)
+  lastAssignedAt    DateTime?
+  wardId            String?
+  ward              Ward?                   @relation(fields: [wardId], references: [id], onDelete: Restrict)
+  id                String                  @id @default(uuid())
+  name              String
+  email             String                  @unique
+  passwordHash      String
+  municipalityId    String
+  role              Role                    @default(OFFICER)
+  municipality      Municipality            @relation(fields: [municipalityId], references: [id])
+  complaints        Complaint[]
+
+  @@index([municipalityId, wardId])
 }
 
 model Admin {
-  id           String @id @default(uuid())
-  name         String
-  email        String @unique
-  passwordHash String
+  postalCreated       PostalVersion[]         @relation("PostalCreator")
+  postalClosed        PostalVersion[]         @relation("PostalCloser")
+  routingConfigs      RoutingConfig[]
+  createdBoundaries   BoundaryVersion[]       @relation("Author")
+  updatedBoundaries   BoundaryVersion[]       @relation("Editor")
+  verifiedBoundaries  BoundaryVersion[]       @relation("Verifier")
+  activatedBoundaries BoundaryVersion[]       @relation("Activator")
+  settings            SystemSetting[]
+  broadcasts          NotificationBroadcast[]
+  notes               AdministrativeNote[]
+  phone               String?
+  lastLoginAt         DateTime?
+  passwordChangedAt   DateTime?
+  createdAt           DateTime                @default(now())
+  updatedAt           DateTime                @default(now()) @updatedAt
+  isActive            Boolean                 @default(true)
+  id                  String                  @id @default(uuid())
+  name                String
+  email               String                  @unique
+  passwordHash        String
+}
+
+model ComplaintAssignmentHistory {
+  boundaryVersion        String?
+  wardBoundaryVersion    String?
+  id                     String        @id @default(uuid())
+  complaintId            String
+  complaint              Complaint     @relation(fields: [complaintId], references: [id])
+  previousMunicipalityId String?
+  newMunicipalityId      String?
+  previousOfficerId      String?
+  newOfficerId           String?
+  previousWardId         String?
+  newWardId              String?
+  method                 RoutingMethod
+  reason                 String
+  changedBy              String
+  changedAt              DateTime      @default(now())
+  revision               Int
+
+  @@unique([complaintId, revision])
 }
 
 model Complaint {
-  id                String            @id @default(uuid())
-  complaintCode     String            @unique // RD{YEAR}{6-digit}
-  citizenName       String
-  citizenMobile     String
-  imageUrl          String
-  latitude          Float
-  longitude         Float
-  village           String
-  municipalityId    String
-  defectType        String?
-  severity          Severity?
-  estimatedAreaSqM  Float?
-  estimatedCost     Float?
-  status            ComplaintStatus   @default(SUBMITTED)
-  assignedOfficerId String?
-  description       String?
-  createdAt         DateTime          @default(now())
-  updatedAt         DateTime          @updatedAt
+  routingJob             RoutingJob?
+  notes                  AdministrativeNote[]
+  workflowRevision       Int                          @default(0)
+  verificationStatus     VerificationStatus           @default(PENDING)
+  verifications          ComplaintVerification[]
+  inspections            FieldInspection[]
+  workOrder              WorkOrder?
+  notifications          Notification[]
+  aiClaimedAt            DateTime?
+  locationAccuracyMeters Float?
+  locationSource         LocationSource?
+  locationConfirmed      Boolean                      @default(false)
+  locationCapturedAt     DateTime?
+  wardId                 String?
+  ward                   Ward?                        @relation(fields: [wardId], references: [id], onDelete: Restrict)
+  routingStatus          RoutingStatus                @default(PENDING)
+  routingMethod          RoutingMethod?
+  routingReason          String?
+  assignedAt             DateTime?
+  boundaryVersion        String?
+  wardBoundaryVersion    String?
+  routingRevision        Int                          @default(0)
+  assignmentHistory      ComplaintAssignmentHistory[]
+  id                     String                       @id @default(uuid())
+  complaintCode          String                       @unique // Random CR tracking ID or legacy RD code
+  citizenName            String
+  // Retained only for pre-migration rows. Excluded from Prisma Client.
+  legacyContact          String?                      @map("citizenMobile") @ignore
+  imageUrl               String
+  imagePublicId          String?                      @unique
+  submissionHash         String?                      @unique
+  address                String?
+  latitude               Float
+  longitude              Float
+  village                String?
+  municipalityId         String? // Nullable — complaint saved even if no matching municipality
+  aiStatus               AIStatus                     @default(PENDING)
+  aiSource               String?
+  potholeDetected        Boolean?
+  potholeCount           Int?
+  aiConfidence           Float?
+  boundingBoxes          Json?
+  aiAssessment           Json?
+  aiRepairCost           Json?
+  imageWidth             Int?
+  imageHeight            Int?
+  inferenceTimeMs        Float?
+  processingTimeMs       Float?
+  aiProcessedAt          DateTime?
+  modelVersion           String?
+  aiFailureReason        String?
+  defectType             String?
+  severity               Severity?
+  estimatedAreaSqM       Float?
+  estimatedCost          Decimal?                     @db.Decimal(14, 2)
+  status                 ComplaintStatus              @default(SUBMITTED)
+  assignedOfficerId      String?
+  description            String?
+  createdAt              DateTime                     @default(now())
+  updatedAt              DateTime                     @updatedAt
 
-  municipality      Municipality      @relation(fields: [municipalityId], references: [id])
-  assignedOfficer   Officer?          @relation(fields: [assignedOfficerId], references: [id])
-  statusLogs        ComplaintStatusLog[]
+  municipality    Municipality?        @relation(fields: [municipalityId], references: [id])
+  assignedOfficer Officer?             @relation(fields: [assignedOfficerId], references: [id])
+  statusLogs      ComplaintStatusLog[]
+
+  @@index([assignedOfficerId, status])
+  @@index([routingStatus, createdAt])
+  @@index([createdAt(sort: Desc), id])
 }
 
 model ComplaintStatusLog {
-  id          String          @id @default(uuid())
-  complaintId String
-  oldStatus   ComplaintStatus?
-  newStatus   ComplaintStatus
-  changedBy   String          // Could be 'System' or Officer ID
-  changedAt   DateTime        @default(now())
+  publicMessage   String?
+  rejectionReason String?
+  id              String           @id @default(uuid())
+  complaintId     String
+  oldStatus       ComplaintStatus?
+  newStatus       ComplaintStatus
+  changedBy       String // Could be 'System' or Officer ID
+  remarks         String?
+  changedAt       DateTime         @default(now())
+  complaint       Complaint        @relation(fields: [complaintId], references: [id], onDelete: Cascade)
 
-  complaint   Complaint       @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  @@index([complaintId, changedAt])
+}
+
+enum StaffRole {
+  ADMIN
+  OFFICER
+}
+
+model AuthSession {
+  id        String         @id @default(uuid())
+  userId    String
+  role      StaffRole
+  createdAt DateTime       @default(now())
+  expiresAt DateTime
+  revokedAt DateTime?
+  tokens    RefreshToken[]
+
+  @@index([role, userId, revokedAt])
+}
+
+model RefreshToken {
+  digest    String      @id
+  sessionId String
+  session   AuthSession @relation(fields: [sessionId], references: [id])
+  usedAt    DateTime?
+
+  @@index([sessionId])
+}
+
+model PasswordReset {
+  digest    String    @id
+  userId    String
+  role      StaffRole
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  usedAt    DateTime?
+
+  @@index([role, userId])
+}
+
+model AuthEvent {
+  previous  Json?
+  updated   Json?
+  reason    String?
+  id        String     @id @default(uuid())
+  actorId   String?
+  actorRole StaffRole?
+  targetId  String?
+  event     String
+  success   Boolean
+  createdAt DateTime   @default(now())
+
+  @@index([event, createdAt])
+  @@index([targetId])
+  @@index([actorId, createdAt])
+}
+
+enum VerificationStatus {
+  PENDING
+  CONFIRMED
+  MODIFIED
+  INCORRECT_DETECTION
+  FIELD_INSPECTION_REQUIRED
+}
+
+model ComplaintVerification {
+  id                 String             @id @default(uuid())
+  complaintId        String
+  complaint          Complaint          @relation(fields: [complaintId], references: [id])
+  officerId          String
+  officer            Officer            @relation(fields: [officerId], references: [id])
+  originalAssessment Json
+  status             VerificationStatus
+  severity           String?
+  potholeCount       Int?
+  cost               Decimal?           @db.Decimal(14, 2)
+  costConfirmed      Boolean            @default(false)
+  remarks            String
+  observations       String?
+  createdAt          DateTime           @default(now())
+
+  @@index([complaintId, createdAt])
+}
+
+model FieldInspection {
+  id            String    @id @default(uuid())
+  complaintId   String
+  complaint     Complaint @relation(fields: [complaintId], references: [id])
+  officerId     String
+  officer       Officer   @relation(fields: [officerId], references: [id])
+  lengthM       Decimal?  @db.Decimal(12, 6)
+  widthM        Decimal?  @db.Decimal(12, 6)
+  averageDepthM Decimal?  @db.Decimal(12, 6)
+  areaSqM       Decimal?  @db.Decimal(12, 6)
+  rate          Decimal?  @db.Decimal(11, 2)
+  charges       Decimal?  @db.Decimal(11, 2)
+  rateSource    String?
+  estimate      Decimal?  @db.Decimal(14, 2)
+  basis         String?
+  material      String?
+  method        String?
+  inspectedAt   DateTime
+  remarks       String
+  createdAt     DateTime  @default(now())
+
+  @@index([complaintId, createdAt])
+}
+
+model Contractor {
+  contactPerson   String?
+  email           String?
+  address         String?
+  registrationRef String?
+  updatedAt       DateTime         @default(now()) @updatedAt
+  areas           ContractorArea[]
+  id              String           @id @default(uuid())
+  municipalityId  String
+  municipality    Municipality     @relation(fields: [municipalityId], references: [id])
+  vendorId        String           @unique
+  name            String
+  phone           String
+  isActive        Boolean          @default(true)
+  isAvailable     Boolean          @default(true)
+  orders          WorkOrder[]
+
+  @@index([municipalityId])
+}
+
+model WorkOrder {
+  id                String           @id @default(uuid())
+  code              String           @unique
+  complaintId       String           @unique
+  complaint         Complaint        @relation(fields: [complaintId], references: [id])
+  municipalityId    String
+  municipality      Municipality     @relation(fields: [municipalityId], references: [id])
+  createdById       String
+  creator           Officer          @relation("creator", fields: [createdById], references: [id])
+  engineerId        String?
+  engineer          Officer?         @relation("engineer", fields: [engineerId], references: [id])
+  contractorId      String?
+  contractor        Contractor?      @relation(fields: [contractorId], references: [id])
+  priority          String
+  instructions      String
+  estimatedCost     Decimal?         @db.Decimal(14, 2)
+  actualCost        Decimal?         @db.Decimal(14, 2)
+  expectedAt        DateTime
+  publishDeadline   Boolean          @default(false)
+  assignedAt        DateTime         @default(now())
+  startedAt         DateTime?
+  completedAt       DateTime?
+  repairDescription String?
+  updatedAt         DateTime         @updatedAt
+  events            WorkOrderEvent[]
+  evidence          RepairEvidence[]
+
+  @@index([engineerId, completedAt])
+  @@index([contractorId, completedAt])
+  @@index([expectedAt])
+}
+
+model WorkOrderEvent {
+  id          String    @id @default(uuid())
+  workOrderId String
+  order       WorkOrder @relation(fields: [workOrderId], references: [id])
+  officerId   String
+  officer     Officer   @relation(fields: [officerId], references: [id])
+  action      String
+  remarks     String
+  snapshot    Json
+  createdAt   DateTime  @default(now())
+
+  @@index([workOrderId, createdAt])
+}
+
+model RepairEvidence {
+  id          String    @id @default(uuid())
+  workOrderId String
+  order       WorkOrder @relation(fields: [workOrderId], references: [id])
+  officerId   String
+  officer     Officer   @relation(fields: [officerId], references: [id])
+  publicId    String    @unique
+  url         String
+  approved    Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+
+  @@index([workOrderId])
+}
+
+model Notification {
+  broadcastId String?
+  broadcast   NotificationBroadcast? @relation(fields: [broadcastId], references: [id])
+  id          String                 @id @default(uuid())
+  officerId   String
+  officer     Officer                @relation(fields: [officerId], references: [id])
+  complaintId String?
+  complaint   Complaint?             @relation(fields: [complaintId], references: [id])
+  eventKey    String
+  message     String
+  readAt      DateTime?
+  createdAt   DateTime               @default(now())
+
+  @@unique([officerId, eventKey])
+  @@index([broadcastId])
+  @@index([officerId, createdAt])
+}
+
+model ContractorArea {
+  contractorId   String
+  municipalityId String
+  contractor     Contractor   @relation(fields: [contractorId], references: [id])
+  municipality   Municipality @relation(fields: [municipalityId], references: [id])
+
+  @@id([contractorId, municipalityId])
+  @@index([municipalityId])
+}
+
+model SystemSetting {
+  version   Int      @id
+  config    Json
+  reason    String
+  adminId   String
+  admin     Admin    @relation(fields: [adminId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model NotificationBroadcast {
+  id            String         @id @default(uuid())
+  requestId     String         @unique
+  title         String
+  message       String
+  priority      String
+  audience      String
+  targetId      String?
+  adminId       String
+  admin         Admin          @relation(fields: [adminId], references: [id])
+  notifications Notification[]
+  createdAt     DateTime       @default(now())
+
+  @@index([createdAt])
+}
+
+model AdministrativeNote {
+  id          String    @id @default(uuid())
+  adminId     String
+  admin       Admin     @relation(fields: [adminId], references: [id])
+  complaintId String
+  complaint   Complaint @relation(fields: [complaintId], references: [id])
+  text        String
+  createdAt   DateTime  @default(now())
+
+  @@index([complaintId, createdAt])
+}
+
+enum BoundaryStatus {
+  DRAFT
+  PENDING_VERIFICATION
+  VERIFIED
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum BoundarySource {
+  DEMO
+  ADMIN_DEFINED
+  OFFICIAL
+}
+
+model BoundaryVersion {
+  id                  String                   @id @default(uuid())
+  municipalityId      String
+  municipality        Municipality             @relation(fields: [municipalityId], references: [id])
+  wardId              String?
+  ward                Ward?                    @relation(fields: [wardId], references: [id], onDelete: Restrict)
+  version             Int
+  category            BoundarySource
+  status              BoundaryStatus           @default(DRAFT)
+  geometry            Json
+  shape               Unsupported("geometry")? @default(dbgenerated())
+  description         String
+  reference           String?
+  documentDate        DateTime?                @db.Date
+  reason              String
+  verificationRemarks String?
+  createdBy           String?
+  author              Admin?                   @relation("Author", fields: [createdBy], references: [id], onDelete: Restrict)
+  updatedBy           String?
+  editor              Admin?                   @relation("Editor", fields: [updatedBy], references: [id], onDelete: Restrict)
+  verifiedBy          String?
+  verifier            Admin?                   @relation("Verifier", fields: [verifiedBy], references: [id], onDelete: Restrict)
+  activatedBy         String?
+  activator           Admin?                   @relation("Activator", fields: [activatedBy], references: [id], onDelete: Restrict)
+  createdAt           DateTime                 @default(now())
+  updatedAt           DateTime                 @updatedAt
+  verifiedAt          DateTime?
+  activatedAt         DateTime?
+  legacyVersion       String?
+  basedOnId           String?
+  basedOn             BoundaryVersion?         @relation("Previous", fields: [basedOnId], references: [id], onDelete: Restrict)
+  revisions           BoundaryVersion[]        @relation("Previous")
+
+  @@index([shape], type: Gist, map: "BoundaryVersion_shape_gist")
+  @@index([municipalityId, wardId, version])
+  @@index([status, createdAt])
+}
+
+enum RoutingMode {
+  BOUNDARY_BASED
+  PIN_CODE_BASED
+}
+
+model PostalVersion {
+  id             String           @id @default(uuid())
+  postalCode     String
+  municipalityId String
+  municipality   Municipality     @relation(fields: [municipalityId], references: [id])
+  district       String
+  state          String
+  displayName    String
+  effectiveFrom  DateTime         @default(now()) @db.Timestamptz(3)
+  effectiveTo    DateTime?        @db.Timestamptz(3)
+  createdBy      String
+  creator        Admin            @relation("PostalCreator", fields: [createdBy], references: [id])
+  closedBy       String?
+  closer         Admin?           @relation("PostalCloser", fields: [closedBy], references: [id], onDelete: Restrict)
+  reason         String
+  decisions      RoutingAttempt[]
+
+  @@index([postalCode, effectiveFrom])
+  @@index([municipalityId, effectiveTo])
+}
+
+model RoutingConfig {
+  version   Int          @id @default(autoincrement())
+  mode      RoutingMode
+  reason    String
+  createdAt DateTime     @default(now()) @db.Timestamptz(3)
+  createdBy String?
+  author    Admin?       @relation(fields: [createdBy], references: [id], onDelete: Restrict)
+  jobs      RoutingJob[]
+}
+
+model RoutingJob {
+  complaintId   String           @id
+  complaint     Complaint        @relation(fields: [complaintId], references: [id])
+  configVersion Int
+  config        RoutingConfig    @relation(fields: [configVersion], references: [version])
+  attempts      Int              @default(0)
+  nextAt        DateTime?        @default(now()) @db.Timestamptz(3)
+  lease         String?
+  outcome       String           @default("PENDING")
+  postalCode    String?
+  address       Json?
+  createdAt     DateTime         @default(now()) @db.Timestamptz(3)
+  history       RoutingAttempt[]
+
+  @@index([nextAt])
+  @@index([outcome, postalCode])
+}
+
+model RoutingAttempt {
+  id          String         @id @default(uuid())
+  complaintId String
+  job         RoutingJob     @relation(fields: [complaintId], references: [complaintId])
+  mappingId   String?
+  mapping     PostalVersion? @relation(fields: [mappingId], references: [id], onDelete: Restrict)
+  outcome     String
+  postalCode  String?
+  officerId   String?
+  provider    String?
+  cacheHit    Boolean?
+  durationMs  Int
+  createdAt   DateTime       @default(now()) @db.Timestamptz(3)
+
+  @@index([complaintId, createdAt])
+  @@index([mappingId])
+  @@index([createdAt])
+}
+
+model GeoEntry {
+  key     String   @id
+  value   Json?
+  expires DateTime @db.Timestamptz(3)
+  lease   String?
+
+  @@index([expires])
 }
