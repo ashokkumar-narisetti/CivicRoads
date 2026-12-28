@@ -1,50 +1,169 @@
-import { Save } from 'lucide-react';
-
+import {Link} from 'react-router-dom'
+import { api, usePortal, Pending, title, card, field, button, label, stamp, useTask } from './Common';
+type Config = Record<string, string | number | boolean | null> & { rates: Record<string, number[]> | null };
+type Version = {
+  version: number;
+  config: Config;
+  admin: { name: string };
+  createdAt: string;
+  reason: string;
+};
+const levels = ['LOW', 'MODERATE', 'SEVERE'];
 export default function Settings() {
+  const task = useTask();
+  const { data, error } = usePortal<Version & { history: Version[] }>('/admin/settings', {}, task.version);
+  if (!data) return <Pending error={error} />;
+  const { config: c, version } = data;
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
-      <div>
-        <h1 className="text-2xl font-display font-bold text-navy">System Settings</h1>
-        <p className="text-sm text-slate-500 mt-1">Configure global AI parameters and cost estimation thresholds.</p>
-      </div>
-
-      <div className="bg-white rounded shadow-sm border border-slate-200 p-6 sm:p-8 space-y-10">
-        
-        <section>
-          <h2 className="font-bold text-navy mb-4 border-b border-slate-100 pb-2">AI Configuration</h2>
-          <div className="grid sm:grid-cols-2 gap-6">
-            <div>
-              <label className="block text-sm font-semibold text-navy mb-2">Minimum Confidence Threshold (%)</label>
-              <input type="number" defaultValue={85} className="w-full border border-slate-300 rounded p-3 focus:outline-none focus:border-blue bg-slate-50 font-mono" />
-              <p className="text-xs text-slate-500 mt-1">Detections below this are marked for manual review.</p>
-            </div>
-            <div>
-              <label className="block text-sm font-semibold text-navy mb-2">Microservice Endpoint URL</label>
-              <input type="text" defaultValue="http://ml-engine:8000/predict" className="w-full border border-slate-300 rounded p-3 focus:outline-none focus:border-blue bg-slate-50 font-mono" />
-            </div>
+    <div className="space-y-6 max-w-5xl mx-auto">
+      <h1 className={title}>System settings</h1><Link className={button} to="/admin/postal?tab=Settings">Jurisdiction routing settings</Link><h2 className={title}>Assessment settings</h2>
+      {task.status}
+      <p>
+        Version {version || '0 / service defaults'}. Changes apply to future assessments only. Thresholds use
+        image coverage percentages from above 0.1 through 60. Review confidence must equal or exceed detection
+        confidence.
+      </p>
+      <form
+        key={version}
+        className="space-y-5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const f = new FormData(e.currentTarget);
+          const nums = [
+            'confidence',
+            'reviewConfidence',
+            'moderateFrom',
+            'severeFrom',
+            'areaRate',
+            'volumeRate',
+            'multiplier',
+            'mobilisation',
+          ];
+          const config = {
+            ...Object.fromEntries(nums.map((k) => [k, f.get(k) ? Number(f.get(k)) : null])),
+            manualReview: f.has('manualReview'),
+            rateSource: f.get('rateSource'),
+            effectiveDate: f.get('effectiveDate') || null,
+            currency: 'INR',
+            verified: f.has('verified'),
+            demonstration: f.has('demonstration'),
+            rates: levels.some((k) => f.get(k + '0') || f.get(k + '1'))
+              ? Object.fromEntries(
+                  levels.map((k) => [k, [0, 1].map((i) => (f.get(k + i) ? Number(f.get(k + i)) : null))]),
+                )
+              : null,
+          };
+          if (confirm('Save version ' + (version + 1) + ' for future assessments?'))
+            task.run(
+              () => api.patch('/admin/settings', { config, version, reason: f.get('reason') }),
+              'Settings saved',
+            );
+        }}
+      >
+        <section className={card}>
+          <h2 className="font-bold text-navy">Detection and severity</h2>
+          <div className="grid sm:grid-cols-2 gap-4">
+            {['confidence', 'reviewConfidence', 'moderateFrom', 'severeFrom'].map((k, i) => (
+              <label key={k}>
+                {label(k)}
+                <input
+                  className={field + ' block w-full'}
+                  required
+                  type="number"
+                  min=".001"
+                  step="any"
+                  max={i < 2 ? 1 : 60}
+                  name={k}
+                  defaultValue={Number(c[k])}
+                />
+              </label>
+            ))}
           </div>
+          <label>
+            <input type="checkbox" name="manualReview" defaultChecked={!!c.manualReview} /> Flag every
+            detection for manual review
+          </label>
         </section>
-
-        <section>
-          <h2 className="font-bold text-navy mb-4 border-b border-slate-100 pb-2">Cost Estimation Engine</h2>
-          <div className="grid sm:grid-cols-2 gap-6">
-            <div>
-              <label className="block text-sm font-semibold text-navy mb-2">Base Dispatch Cost (₹)</label>
-              <input type="number" defaultValue={1500} className="w-full border border-slate-300 rounded p-3 focus:outline-none focus:border-blue bg-slate-50 font-mono" />
+        <section className={card}>
+          <h2 className="font-bold text-navy">Repair rates / INR</h2>
+          <p className="text-sm">
+            Leave all ranges blank to withhold category estimates. Enter all six values to enable them. Only
+            verified rates apply to measured repairs. Demonstration estimates require a development inference
+            service.
+          </p>
+          {levels.map((k) => (
+            <div className="flex flex-wrap gap-3" key={k}>
+              <strong className="w-28">{k}</strong>
+              {['Minimum', 'Maximum'].map((n, i) => (
+                <input
+                  className={field}
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  key={n}
+                  placeholder={n}
+                  name={k + i}
+                  aria-label={k + ' ' + n}
+                  defaultValue={c.rates?.[k][i]}
+                />
+              ))}
             </div>
-            <div>
-              <label className="block text-sm font-semibold text-navy mb-2">Cost per Sq. Meter (₹)</label>
-              <input type="number" defaultValue={850} className="w-full border border-slate-300 rounded p-3 focus:outline-none focus:border-blue bg-slate-50 font-mono" />
-            </div>
+          ))}
+          <div className="grid sm:grid-cols-2 gap-3">
+            {['areaRate', 'volumeRate', 'multiplier', 'mobilisation', 'rateSource', 'effectiveDate'].map(
+              (k, i) => (
+                <label key={k}>
+                  {
+                    [
+                      'Rate per square metre',
+                      'Rate per cubic metre',
+                      'Area multiplier',
+                      'Fixed mobilisation',
+                      'Rate source',
+                      'Effective date',
+                    ][i]
+                  }
+                  <input
+                    className={field + ' block w-full'}
+                    type={i < 4 ? 'number' : i === 4 ? 'text' : 'date'}
+                    name={k}
+                    required={[2, 3].includes(i)}
+                    min={i === 3 ? 0 : 0.01}
+                    step="0.01"
+                    defaultValue={String(c[k] ?? '')}
+                  />
+                </label>
+              ),
+            )}
           </div>
-        </section>
-
-        <div className="pt-6 border-t border-slate-200 flex justify-end">
-          <button className="bg-blue text-white px-8 py-3 rounded font-bold hover:bg-blue/90 transition-colors focus-ring flex items-center gap-2">
-            <Save className="w-5 h-5" /> Save Configuration
+          <label className="block">
+            <input type="checkbox" name="verified" defaultChecked={!!c.verified} /> Verified rates
+          </label>
+          <label className="block">
+            <input type="checkbox" name="demonstration" defaultChecked={!!c.demonstration} /> Demonstration
+            only
+          </label>
+          <input
+            name="reason"
+            placeholder="Reason for change"
+            className={field + ' w-full'}
+            minLength={5}
+            required
+          />
+          <button className={button} disabled={task.busy}>
+            Save configuration
           </button>
-        </div>
-      </div>
+        </section>
+      </form>
+      <h2 className="font-bold">Configuration history</h2>
+      {data.history.map((h) => (
+        <details className={card} key={h.version}>
+          <summary>
+            Version {h.version} / {stamp(h.createdAt)} / {h.admin.name} / {h.reason}
+          </summary>
+          <pre className="whitespace-pre-wrap">{JSON.stringify(h.config, null, 2)}</pre>
+        </details>
+      ))}
     </div>
   );
 }

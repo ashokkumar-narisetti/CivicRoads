@@ -1,157 +1,102 @@
-# CivicRoads — Road Defect Detection & Reporting System
+# CivicRoads — AI-Powered Pothole Detection and Municipal Complaint Management System
 
-A production-grade, full-stack monorepo application designed for citizens to report road defects (potholes, cracks) and for municipal officers and administrators to track, verify, and manage their resolution.
+**Academic title**
+YOLOv11-Based AI-Driven Pothole Detection, Severity Assessment and Repair Cost Estimation Using OpenCV
 
-The platform integrates with an external AI/ML inference service for automated pothole detection, bounding-box localization, and severity assessment from uploaded road images.
+A road photo can identify damage. Getting it repaired also requires a responsible municipality, an assignment, evidence and a way for the reporter to check progress. CivicRoads connects those steps in an academic application. All demonstration service areas and staff assignments are fictional. There is no government integration or verified public deployment.
 
----
+![Home page of the local citizen portal](docs/images/home.png)
 
-## 🏗 Repository Structure
+## Follow a report
 
-This project is organized as an **npm workspaces** monorepo orchestrated with **Turborepo**:
+1. **Citizen** — Capture a road photo, preview it, confirm the location and enter a fictional name. Save the receipt as a PDF. Keep the random tracking code private. The public tracker omits contact details and internal remarks.
+2. **Officer** — Review assigned complaints, alerts and assessment evidence. Record inspection measurements, create work orders and attach completion evidence.
+3. **Administrator** — Manage municipalities, boundaries, postal coverage, staff, routing, rates, reassignment and operational reports. Resolve ambiguous locations through review.
 
-```
-CivicRoads/
-├── frontend/               # React 19 + Vite 8 + Tailwind CSS + Recharts
-│   ├── src/pages/citizen/  # Public citizen reporting & tracking pages
-│   ├── src/pages/officer/  # Municipal officer portal & complaint processing
-│   ├── src/pages/admin/    # Super Admin statewide management & analytics
-│   └── src/lib/api.ts      # Axios API client wrapper
-├── backend/                # Node.js + Express + TypeScript API
-│   ├── src/controllers/    # Request handlers & response formatting
-│   ├── src/services/       # Business logic (ComplaintService, ML integration)
-│   ├── src/middlewares/    # Multer Cloudinary upload, Auth, Error handling
-│   └── src/routes/         # /api/citizen, /api/officer, etc.
-├── packages/
-│   ├── shared/             # Shared Zod schemas, DTOs, and TypeScript contracts
-│   └── database/           # Prisma ORM schema, PostgreSQL models, seed script
-├── ai-service/             # Python FastAPI YOLO pothole detection service (Future)
-│   ├── requirements.txt    # Python dependencies manifest
-│   └── README.md           # AI integration & model setup documentation
-├── .gitignore              # Monorepo-wide Git exclusion rules
-├── .env.example            # Canonical environment variable templates
-├── package.json            # Root workspaces definition
-└── turbo.json              # Turborepo task pipelines
+![Report form before a photo is taken](docs/images/report.png)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Browser[React and Vite] -->|same origin /api| API[Express and TypeScript]
+  API -->|Prisma| DB[(PostgreSQL and PostGIS)]
+  API --> Media[Cloudinary]
+  API -->|authenticated photo| AI[FastAPI and CPU YOLOv11]
+  AI --> CV[OpenCV geometry and estimates]
+  DB <--> Worker[Routing worker]
+  Worker --> Geo[Reverse geocoder]
+  Worker --> AI
 ```
 
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-- **Node.js**: v18.0.0 or higher (v20+ recommended)
-- **npm**: v10.0.0 or higher
-- **PostgreSQL**: v14 or higher (local instance or cloud database)
-- **Cloudinary Account**: Required for image storage (cloud name, API key, API secret)
-- **Python**: v3.10+ (optional, only when running the AI inference microservice)
-
----
-
-### 1. Installation
-
-Clone the repository and install all dependencies from the root directory:
-
-```bash
-npm install
+```mermaid
+flowchart TD
+  Photo[Validated upload] --> Stored[Complaint and tracking code]
+  Stored --> Analysis[Detect and assess]
+  Stored --> Route[Resolve jurisdiction]
+  Route -->|uncertain| Review[Administrative review]
+  Review --> Officer
+  Route -->|eligible| Officer[Officer assignment]
+  Analysis --> Inspection[Inspection]
+  Officer --> Inspection
+  Inspection --> Work[Work order and evidence]
+  Work --> Close[Completion]
+  Close --> Track[Citizen tracking]
 ```
 
----
+The checkpoint returns boxes and confidences. Geometry, severity thresholds and configured rates produce preliminary estimates. Overlap, perspective and missing scale limit area estimates. Officials would need surveyed measurements and approved rates before budgeting. A failed prediction leaves the report available for routing. Read the [system design](docs/architecture/SYSTEM_ARCHITECTURE.md), [API reference](docs/reference/API_DOCUMENTATION.md) and [schema notes](docs/reference/DATABASE_SCHEMA.md).
 
-### 2. Environment Configuration
+## Repository map
 
-Copy the example environment file to `.env`:
+| Directory | Responsibility |
+| --- | --- |
+| frontend | React portals, route guards, map tools and exports |
+| backend | Express API, sessions, authorization, workflow and worker |
+| ai-service | FastAPI model adapter, OpenCV, severity, costs and tests |
+| packages/database | Prisma client, schema and ordered SQL migrations |
+| packages/shared | TypeScript contracts and validation |
+| demo | Windows academic setup, fictional directory, automated journeys |
+| performance | Profiling scripts, with local measurements excluded from Git |
+| docs | Architecture, deployment, testing and historical feature references |
+| scripts | Release configuration tools |
 
-```bash
-cp .env.example .env
+## Run locally
+
+Use Node 20.20 or 22, npm 10, Python 3.12, an empty development PostgreSQL database with PostGIS and an isolated Cloudinary account. Start in the repository root.
+
+```sh
+npm ci
+npm run generate -w @repo/database
+python -m venv ai-service/.venv
 ```
 
-Configure the following variables in `.env` (or in `backend/.env` and `frontend/.env`):
+Activate the virtual environment. Install the CPU wheels first when using a CPU host.
 
-| Variable | Description | Default / Example |
-| :--- | :--- | :--- |
-| `DATABASE_URL` | PostgreSQL connection string | `postgresql://postgres:postgres@localhost:5432/road_defects?schema=public` |
-| `PORT` | Backend Express server port | `3000` |
-| `JWT_SECRET` | Secret key for signing Officer/Admin JWTs | `your-super-secret-jwt-key` |
-| `ML_SERVICE_URL` | External Python FastAPI microservice URL | `http://localhost:8000/predict` |
-| `ENABLE_DEV_MOCK_AI` | Explicitly enable local mock AI inference | `"false"` (or `"true"` for offline testing) |
-| `CLOUDINARY_CLOUD_NAME`| Cloudinary cloud identifier | `your_cloud_name` |
-| `CLOUDINARY_API_KEY` | Cloudinary API access key | `your_api_key` |
-| `CLOUDINARY_API_SECRET`| Cloudinary API secret | `your_api_secret` |
-| `VITE_API_URL` | Frontend API base URL | `http://localhost:3000/api` |
-
----
-
-### 3. Database Setup (Prisma & PostgreSQL)
-
-Generate the Prisma Client:
-```bash
-npm --workspace=@repo/database run generate
+```sh
+python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.9.1 torchvision==0.24.1
+python -m pip install -r ai-service/requirements.txt
 ```
 
-Synchronize the database schema with your PostgreSQL instance:
-```bash
-npm --workspace=@repo/database run db:push
-```
+Copy the root environment example to the ignored local environment file. Supply unique development values as described in [configuration](docs/deployment/ENVIRONMENT_CONFIGURATION.md). Obtain the authorized checkpoint privately and place it at `ai-service/best.pt` or set `AI_MODEL_PATH`. The detector checks its pinned digest before loading. A missing or mismatched file leaves readiness unavailable.
 
-Seed initial administrative and municipal records:
-```bash
-npm --workspace=@repo/database run db:seed
-```
+Confirm both database URLs point to the same new disposable database before applying migrations. Prisma CLI needs these variables in its environment.
 
----
-
-### 4. Running the Development Servers
-
-To run all applications concurrently via Turborepo:
-```bash
+```sh
+npx prisma migrate deploy --schema packages/database/prisma/schema.prisma
+npm run provision-admin
 npm run dev
 ```
 
-Or run services individually:
-- **Frontend only** (Port `5173`):
-  ```bash
-  npm --workspace=frontend run dev
-  ```
-- **Backend API only** (Port `3000`):
-  ```bash
-  npm --workspace=backend run dev
-  ```
+Use the Vite URL printed by the terminal. The prepared Windows academic environment has a separate [demonstration guide](docs/testing/DEMO_SETUP.md). Run `npm run demo:start` there and open [the local portal](http://127.0.0.1:5191/). Use separate browser profiles for officer and administrator sessions. Test PIN 501401 with an authorized image and a fictional identity.
 
----
+## Verify and deploy
 
-### 5. Running the Python AI Microservice (Future Integration)
+Run `npm run lint`, `npm run build` and `npm test -w @repo/api`. Database and inference suites skip when their fixtures are absent. Run `python -m unittest discover -s tests` inside ai-service with the private checkpoint. The prepared Windows host supports `npm run quality` for full isolated checks.
 
-The Python FastAPI inference service is documented in `ai-service/`:
+Read [stabilization results](docs/testing/PREDEPLOYMENT_STABILIZATION.md), [deployment](docs/deployment/DEPLOYMENT_GUIDE.md), [verification](docs/testing/DEPLOYED_TESTING_REPORT.md), [performance](docs/testing/PERFORMANCE_REPORT.md), [security](SECURITY.md) and [status](docs/PROJECT_STATUS.md). The proposed topology uses a Vercel frontend, Render API, isolated Supabase PostGIS database and private CPU inference. Capacity, account approval and licensing remain release gates.
 
-```bash
-cd ai-service
-python -m venv venv
-source venv/bin/activate  # On Windows: .\venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn main:app --host 0.0.0.0 --port 8000 --reload
-```
+## Scope and stewardship
 
----
+The workflow supports the infrastructure and urban accessibility aims of SDGs 9 and 11. No impact outcomes have been measured. Future municipal adoption requires verified jurisdiction boundaries, agency agreements, accessible multilingual workflows, privacy review and calibrated inspection data.
 
-## 🛠 Quality & Build Commands
-
-- **Build all packages:**
-  ```bash
-  npm run build
-  ```
-- **Lint all packages:**
-  ```bash
-  npm run lint
-  ```
-- **Format codebase:**
-  ```bash
-  npm run format
-  ```
-
----
-
-## 🔐 Security & Git Hygiene
-
-- Never commit `.env` files or secret credentials.
-- All dependencies (`node_modules/`), build outputs (`dist/`, `build/`), and runtime logs are strictly ignored by `.gitignore`.
-- Large model weights (`*.pt`, `*.onnx`) should be managed with Git LFS or external artifact storage.
+No project license is granted here. Review [Ultralytics licensing](https://www.ultralytics.com/license), dependency terms, dataset rights and model ownership before distributing or operating the integrated system. See [contributing](CONTRIBUTING.md) and [changes](CHANGELOG.md).

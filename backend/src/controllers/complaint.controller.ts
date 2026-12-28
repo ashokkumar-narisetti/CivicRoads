@@ -1,21 +1,33 @@
+import jwt from 'jsonwebtoken';
+import { reminders } from '../services/notification.service';
+import { dispatch } from '../services/routing-worker';
+import { processComplaint } from '../services/ml.service';
+import { validateImage } from '../middlewares/upload.middleware';
 import { Request, Response, NextFunction } from 'express';
-import { ComplaintService } from '../services/complaint.service';
-import { CreateComplaintSchema, UpdateComplaintStatusSchema } from '@repo/shared';
+import { ComplaintService, prisma } from '../services/complaint.service';
+import { TrackComplaintSchema, CreateComplaintSchema } from '@repo/shared';
 import { sendSuccess, sendError } from '../utils/response';
 
 export const submitComplaint = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const validatedData = CreateComplaintSchema.parse(req.body);
-    
-    // The imageUrl should have been set by the Cloudinary upload middleware
-    const imageUrl = req.file?.path || req.body.imageUrl;
-    
-    if (!imageUrl) {
-      return sendError(res, 'Image is required', 400);
-    }
 
-    const complaint = await ComplaintService.createComplaint(validatedData, imageUrl);
-    return sendSuccess(res, { complaintCode: complaint.complaintCode }, 201, 'Complaint submitted successfully');
+    if (!req.file) return sendError(res, null, 400, 'Image is required');
+    if (!(await validateImage(req.file))) return sendError(res, null, 415, 'Invalid or unsupported image');
+    const complaint = await ComplaintService.createComplaint(validatedData, req.file);
+    await Promise.allSettled([
+      processComplaint(prisma, complaint.complaintCode, req.file),
+      dispatch(complaint.complaintCode),
+    ]);
+    void reminders({ complaintCode: complaint.complaintCode }).catch(() =>
+      console.warn('Notification refresh pending'),
+    );
+    return sendSuccess(
+      res,
+      { complaintCode: complaint.complaintCode, createdAt: complaint.createdAt },
+      201,
+      'Complaint submitted successfully',
+    );
   } catch (error) {
     next(error);
   }
@@ -23,40 +35,15 @@ export const submitComplaint = async (req: Request, res: Response, next: NextFun
 
 export const trackComplaint = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { query } = req.params;
-    if (!query) {
-      return sendError(res, 'Query parameter (code or mobile) is required', 400);
-    }
-
-    const complaints = await ComplaintService.trackComplaint(query);
+    res.set('Cache-Control', 'no-store');
+    const input = TrackComplaintSchema.safeParse(req.body);
+    if (!input.success) return sendError(res, null, 400, 'Enter a valid tracking ID.');
+    const { complaintCode } = input.data;
+    const complaints = await ComplaintService.trackComplaint(complaintCode);
+    if (!complaints.length) return sendError(res, null, 404, 'No report matches that tracking ID.');
+    if (res.locals.watchKey)
+      res.set('X-Tracking', jwt.sign({ sub: complaintCode }, res.locals.watchKey, { expiresIn: '30m' }));
     return sendSuccess(res, complaints);
-  } catch (error) {
-    next(error);
-  }
-};
-
-export const getOfficerDashboard = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    // Guaranteed by auth middleware
-    const municipalityId = req.user!.municipalityId;
-    if (!municipalityId) {
-      return sendError(res, 'Officer has no assigned municipality', 403);
-    }
-
-    const complaints = await ComplaintService.getOfficerComplaints(municipalityId);
-    return sendSuccess(res, complaints);
-  } catch (error) {
-    next(error);
-  }
-};
-
-export const updateComplaintStatus = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const { id } = req.params;
-    const validatedData = UpdateComplaintStatusSchema.parse(req.body);
-    
-    const updated = await ComplaintService.updateStatus(id, validatedData, req.user!.userId);
-    return sendSuccess(res, updated, 200, 'Status updated successfully');
   } catch (error) {
     next(error);
   }

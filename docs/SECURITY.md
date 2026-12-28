@@ -1,0 +1,43 @@
+# Staff security
+
+- Store the signing key, SMTP credentials, database URLs and Cloudinary credentials in secret storage. Only public configuration may use VITE_ names. Restrict shell access to the administrator provisioning command. A compromised signing key requires rotation and explicit revocation of active sessions. Rotating the key alone leaves opaque refresh sessions usable.
+- New hashes use Argon2id with 64 MiB, three iterations, one lane and library-generated salts. Successful supported bcrypt login upgrades the stored hash. Legacy bcrypt inputs above 72 bytes are refused to avoid truncation. The new-password policy rejects short, repetitive and several common patterns. It is a local filter with no external breach lookup. See [OWASP password storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
+- Authenticated calls require bearer authorization and a current session. The accepted signing algorithm is HS256. Issuer civicroads-api, audience civicroads-staff, expiry, access type, session, staff ID and role are verified. Actor and scope come from the server. UI guards only control presentation.
+- Login and refresh require the X-CivicRoads custom header. The API checks browser origins against an explicit allowlist and enables credentialed CORS for those origins. Only refresh authenticates by cookie. Other protected mutations require the bearer token. Keep untrusted origins off the allowlist. See [OWASP CSRF prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
+- Login limits are 30 per IP and 15 per normalized identifier per 15 minutes. Starting with four failed attempts, the temporary delay doubles from two seconds up to five minutes. Recovery limits are ten per IP and five per identifier per 15 minutes. Successful login clears progressive cooldown. Rate-limit counters live in one process. Configure trusted proxy hops correctly and use shared counters before scaling to multiple instances.
+- Reset and refresh credentials are independent random 32-byte values stored as SHA-256 digests. Reset requests give generic feedback and send email asynchronously. Use [OWASP recovery guidance](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) when configuring external delivery. A lost response after rotation or a replay may require signing in again.
+- AuthEvent contains actor and target IDs where known, role, event, result and timestamp. Anonymous unsuccessful logins omit identifying input. Server access logs record method, status and latency. Never enable request body, token, cookie or authorization logging. Keep reverse proxy and email diagnostics equally restricted.
+- All application tables have RLS enabled on Supabase. Use a trusted backend connection. Never distribute database credentials to the browser. Establish retention rules for expired sessions, spent digests and audit records before production. No automatic data deletion was introduced.
+- Public tracking remains ID-only, rate-limited and restricted to public fields. Staff contact details are independent of the private historical citizen contact column.
+
+## Municipal officer access
+
+All officer reads, reports and writes derive the officer, municipality and optional ward from the authenticated database session. A complaint must belong to the current officer in that scope. A conflicting order municipality is excluded. Provider lookup returns eligible staff or contractors in the municipality and active counts, with no other officer's complaint records. Assignment checks repeat at save. A user-provided ward filter cannot broaden complaint access.
+
+Lifecycle changes, verification, inspections, order events and repair evidence record the authenticated actor. Historical records have no public update or delete route. The server checks the workflow revision under a row lock. Evidence is decoded, re-encoded, stored through Cloudinary and withheld from public tracking until approved on completion. Existing Cloudinary secure URLs are HTTPS delivery URLs. Treat them as sensitive links. Consider authenticated media delivery before handling sensitive scenes.
+
+Exports omit citizen contact fields. XLSX writes textual data as strings and escapes formula-leading text. Free-text landmarks, descriptions, public explanations and images still require privacy review. Officers should keep personal details out of public explanations and approved photographs.
+
+## Administrator operations
+
+The admin router authenticates active staff and requires ADMIN before all management handlers. Login remains on the existing limited authentication route. Directory queries select safe account fields. Complaint projections omit citizen names and historical contact values. Administrative notes stay private. Free-text remarks and reasons should contain only operational information. Never enter credentials or citizen details there.
+
+There are no audit update or delete endpoints. Directory snapshots exclude credential fields. Settings, recipient notices and assignment events are recorded transactionally with changes. Directory edits require the current updatedAt. Account controls accept If-Match and routing requires the current revision. Broadcast confirmation binds the preview to the audience and message. Replaying a request ID cannot send twice. CSV and Excel escape formula-like cells. Exports are sensitive staff documents.
+
+Production validation of SMTP, media storage, authorized rates, boundaries and system load is still outstanding. Do not expose the inference service directly to public clients.
+
+## Phase 8A boundary management
+
+The protected administrator router checks staff authentication and the ADMIN role before boundary handlers. The router applies a per-process limit of 180 requests per administrator per minute. Use the existing TLS, trusted-origin, JWT and refresh-cookie protections. The editor accepts up to 2 MB of JSON per request. GeoJSON properties never become executable markup or routing instructions. Only trusted deployment configuration supplies attribution HTML.
+
+Canonical geometry is validated with shared schemas, JSTS and PostGIS. Parameterized queries and transaction locks serialize activation. Review is explicit, with audit events, a fresh impact check and no direct status edits. The system permits the same administrator to verify and activate. Demo activation cannot write operational geometry. Simulation uses a read-only transaction. Impact returns aggregates and staff directory labels without citizen names, phone numbers, complaint IDs or private evidence. Source fields are exported, so exclude sensitive information. Keep fixture flags unset outside isolated tests.
+
+## Phase 8B postal routing
+
+Only authenticated administrators can change postal ownership and mode, review attempts, retry or manually assign. Changes require a reason, version checks and audit entries. NODE_ENV must explicitly be development or test and CIVIC_ENV must be academic. Operational servers reject PIN activation and fail closed on inherited PIN work. The installation has one academic India namespace. The citizen preview accepts only a confirmed point and optional accuracy, limited to six requests per minute per client. Administrator postal operations are limited to 100 per minute per authenticated administrator per API process. Provider requests share a database lease.
+
+Review [provider policy and privacy](reference/REVERSE_GEOCODING.md). Raw addresses from third parties are never accepted from clients. Normalized location evidence belongs to protected routing records. Correlation logs contain attempt identifiers, outcome and timing without request bodies, coordinates, citizen identity, tokens or provider responses. Follow the deployment's complaint retention procedure for normalized location history. No retention duration for legal records is assumed. Cache expiry is separate.
+
+## Local academic verification, 27 December 2026
+
+The final npm audit found five high and four moderate findings, down from 23 total including three critical. The bcrypt 6 transition removed the older installer and tar path. The legacy upgrade regression passed. Remaining packages include ExcelJS, unzipper, uuid, Express, qs, React Router and its DOM binding, Sharp and Zod. The compatible update pass did not resolve all transitives. Avoid forced major changes without dedicated regression testing. The local API sees a privileged PostgreSQL owner. RLS remains enabled but owner access requires strict server authorization. Avoid real personal data in the academic environment. See [credential handling](testing/DEMO_SETUP.md).

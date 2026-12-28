@@ -5,14 +5,36 @@
   "packageManager": "npm@10.8.1",
   "workspaces": [
     "frontend",
+    "ai-service",
     "backend",
     "packages/*"
   ],
   "scripts": {
+    "perf:baseline": "npm run build && node performance/bundle.cjs reference && node --require tsx/cjs performance/run.cjs reference",
+    "perf:test": "npm run build && node performance/bundle.cjs current && node --require tsx/cjs performance/run.cjs current && node performance/report.cjs after current",
+    "perf:report": "node performance/report.cjs",
+    "analyze:bundle": "npm run build -w @repo/web && node performance/bundle.cjs",
+    "provision-admin": "npm run provision-admin -w @repo/api",
     "build": "turbo run build",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
-    "format": "prettier --write \"**/*.{ts,tsx,md}\""
+    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
+    "demo:setup": "node --require tsx/cjs demo/setup.cjs setup && node demo/build.cjs",
+    "demo:dev": "node --require tsx/cjs demo/server.cjs dev",
+    "demo:start": "node --require tsx/cjs demo/server.cjs",
+    "demo:stop": "node demo/server.cjs stop",
+    "demo:verify": "node --require tsx/cjs demo/setup.cjs verify",
+    "demo:unlock": "powershell.exe -NoProfile -File demo/secure.ps1 unlock",
+    "demo:build": "node demo/build.cjs",
+    "demo:rotate": "node --require tsx/cjs demo/rotate.cjs",
+    "demo:device": "node demo/device.cjs",
+    "demo:phone": "node --require tsx/cjs demo/phone.cjs",
+    "demo:test": "node demo/browser.cjs flows",
+    "demo:benchmark": "node --require tsx/cjs demo/perf.cjs && node demo/browser.cjs benchmark",
+    "test:isolated": "node demo/regression.cjs",
+    "test:ai": "cd ai-service && .venv\\Scripts\\python.exe -m unittest discover -s tests",
+    "quality": "npm run build -- --force && npm run lint && prisma validate --schema packages/database/prisma/schema.prisma && npm run test:isolated && npm run test:ai && npm run demo:verify",
+    "demo:health": "node demo/health.cjs && node demo/integrity.cjs"
   },
   "devDependencies": {
     "prettier": "^3.2.5",
@@ -20,6 +42,13 @@
     "typescript": "^5.6.2"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20.9.0"
+  },
+  "overrides": {
+    "exceljs": {
+      "unzipper": "0.12.5",
+      "uuid": "11.1.1"
+    },
+    "express": "4.22.3"
   }
 }

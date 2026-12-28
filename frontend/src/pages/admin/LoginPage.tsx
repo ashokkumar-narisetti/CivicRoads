@@ -1,26 +1,43 @@
+import { useAuth } from '../../lib/auth';
+import { isAxiosError } from 'axios';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ShieldCheck, ArrowLeft, AlertCircle } from 'lucide-react';
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const navigate = useNavigate();
-
-  const handleLogin = (e: React.FormEvent) => {
+  const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const { login } = useAuth();
+  const notice = useLocation().state?.notice;
+  async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
-    if (email === 'admin@demo.com' && password === 'admin123') {
-      navigate('/admin/dashboard');
-    } else {
-      setError('Invalid admin credentials.');
+    if (busy) return;
+    setBusy(true);
+    // Load code only while the credentials are being checked.
+    void Promise.all([import('./Dashboard'),import('../../components/admin/AdminLayout')]).catch(()=>undefined);
+    setError('');
+    try {
+      await login('admin', email, password);
+    } catch (err) {
+      setError(
+        isAxiosError(err) && err.response
+          ? err.response.data.message || 'Sign in failed.'
+          : 'Cannot reach the server. Please retry.',
+      );
+    } finally {
+      setBusy(false);
     }
-  };
-
+  }
   return (
     <div className="min-h-screen flex items-center justify-center bg-concrete px-4">
       <div className="absolute top-4 left-4">
-        <Link to="/" className="inline-flex items-center gap-2 text-slate-500 hover:text-navy transition-colors focus-ring rounded">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 text-slate-500 hover:text-navy transition-colors focus-ring rounded"
+        >
           <ArrowLeft className="w-4 h-4" /> Back to Citizen Portal
         </Link>
       </div>
@@ -32,8 +49,9 @@ export default function AdminLoginPage() {
           <h2 className="text-2xl font-display font-bold text-white relative z-10">System Administrator</h2>
           <p className="text-blue/80 mt-2 text-sm relative z-10 font-mono">Master Access Only</p>
         </div>
-        
+
         <form onSubmit={handleLogin} className="p-8 space-y-6">
+          {notice && !error && <p role="status">{notice}</p>}
           {error && (
             <div className="bg-red/10 border border-red/20 text-red text-sm p-3 rounded flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -42,35 +60,45 @@ export default function AdminLoginPage() {
           )}
           <div>
             <label className="block text-sm font-semibold text-navy mb-2">Master Email</label>
-            <input 
-              type="email" 
+            <input
+              type="email"
+              autoComplete="username"
+              name="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@demo.com" 
-              className="w-full border border-slate-300 rounded p-3 focus:outline-none focus:border-blue focus:ring-1 focus:ring-blue transition-all" 
+              placeholder="name@example.org"
+              className="w-full border border-slate-300 rounded p-3 focus:outline-none focus:border-blue focus:ring-1 focus:ring-blue transition-all"
             />
           </div>
           <div>
             <label className="block text-sm font-semibold text-navy mb-2">Password</label>
-            <input 
-              type="password" 
+            <input
+              type={show ? 'text' : 'password'}
+              name="password"
+              autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••" 
-              className="w-full border border-slate-300 rounded p-3 focus:outline-none focus:border-blue focus:ring-1 focus:ring-blue transition-all" 
+              placeholder="••••••••"
+              className="w-full border border-slate-300 rounded p-3 focus:outline-none focus:border-blue focus:ring-1 focus:ring-blue transition-all"
             />
           </div>
-          <button 
-            type="submit" 
+          <button
+            disabled={busy}
+            type="submit"
             className="w-full bg-blue text-white py-3 rounded font-bold hover:bg-blue/90 transition-colors focus-ring shadow-sm"
           >
-            Authenticate Admin
+            {busy ? 'Signing in...' : 'Sign in'}
           </button>
-          
+
           <div className="mt-4 text-center">
-            <p className="text-xs text-slate-500 font-mono">Demo: admin@demo.com / admin123</p>
+            <div className="flex justify-between text-sm font-semibold text-blue">
+              <button type="button" onClick={() => setShow(!show)}>
+                {show ? 'Hide' : 'Show'} password
+              </button>
+              <Link to="/admin/forgot-password">Forgot password?</Link>
+            </div>
           </div>
         </form>
       </div>

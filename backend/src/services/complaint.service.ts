@@ -1,141 +1,157 @@
-import { PrismaClient, ComplaintStatus } from '@repo/database';
-import { CreateComplaintDTO, UpdateComplaintStatusDTO } from '@repo/shared';
-import axios from 'axios';
+import { instrument, timed } from '../performance';
+import { Prisma, PrismaClient, ComplaintStatus } from '@repo/database';
+import { AssessmentSchema, RepairCostSchema, displaySeverity, CreateComplaintDTO } from '@repo/shared';
+import { createHash, randomInt, randomUUID } from 'node:crypto';
+import { storage } from '../middlewares/upload.middleware';
 
-const prisma = new PrismaClient();
-const ML_SERVICE_URL = process.env.ML_SERVICE_URL || 'http://localhost:8000/predict';
+export const prisma = new PrismaClient({
+  log:
+    process.env.NODE_ENV === 'test' && process.env.TEST_POSTAL_DATABASE_URL
+      ? [{ emit: 'event', level: 'query' }]
+      : [],
+});
+instrument(prisma);
+const receiptFields = { complaintCode: true, createdAt: true } as const;
 
-/**
- * Service to handle complaint-related business logic.
- */
+function newTrackingId() {
+  return 'CR-' + String(randomInt(100_000_000)).padStart(8, '0');
+}
+
 export class ComplaintService {
-  /**
-   * Generates a unique complaint code.
-   * Format: RD{YEAR}{6-digit sequence}
-   */
-  private static async generateComplaintCode(): Promise<string> {
-    const year = new Date().getFullYear();
-    // In a real high-concurrency app, this would use a DB sequence or Redis counter.
-    // For simplicity here, we count current year complaints.
-    const count = await prisma.complaint.count({
-      where: {
-        createdAt: {
-          gte: new Date(`${year}-01-01T00:00:00Z`),
-        },
-      },
-    });
-    
-    const sequence = String(count + 1).padStart(6, '0');
-    return `RD${year}${sequence}`;
-  }
+  static async createComplaint(data: CreateComplaintDTO, file: Express.Multer.File) {
+    const submissionHash = createHash('sha256')
+      .update(JSON.stringify(data, ['citizenName', 'latitude', 'longitude', 'description', 'address']))
+      .update(file.buffer)
+      .digest('hex');
+    const existing = await prisma.complaint.findUnique({ where: { submissionHash }, select: receiptFields });
+    if (existing) return existing;
 
-  /**
-   * Creates a new complaint from a citizen report.
-   * Calls the ML service, looks up municipality, and saves to DB.
-   */
-  public static async createComplaint(data: CreateComplaintDTO, imageUrl: string) {
-    let mlData: any = null;
-    
+    const imagePublicId = 'road-defects/' + randomUUID();
     try {
-      // Call ML Service to analyze the image
-      // Note: If ML service fails, we still create the complaint but without ML data
-      const mlResponse = await axios.post(ML_SERVICE_URL, { imageUrl });
-      mlData = mlResponse.data;
+      await timed('storage', () => storage.save(file, imagePublicId));
+    } catch {
+      await this.cleanup(imagePublicId);
+      throw new Error('Upload failed');
+    }
+    try {
+      for (let attempt = 0; ; attempt++) {
+        try {
+          return await prisma.complaint.create({
+            data: {
+              ...data,
+              submissionHash,
+              imagePublicId,
+              imageUrl: file.path,
+              complaintCode: newTrackingId(),
+              statusLogs: {
+                create: {
+                  newStatus: ComplaintStatus.SUBMITTED,
+                  changedBy: 'System',
+                  remarks: 'Citizen submission',
+                },
+              },
+            },
+            select: receiptFields,
+          });
+        } catch (error) {
+          // Nested create atomically writes the complaint and initial log.
+          // Retry only a random ID collision, never a duplicate submission.
+          if (
+            attempt >= 5 ||
+            !(error instanceof Prisma.PrismaClientKnownRequestError) ||
+            error.code !== 'P2002' ||
+            !String(error.meta?.target).includes('complaintCode')
+          )
+            throw error;
+        }
+      }
     } catch (error) {
-      console.warn('ML Service unreachable, proceeding without AI detection.');
+      // Resolve a concurrent retry or ambiguous commit before removing its image.
+      const saved = await prisma.complaint
+        .findUnique({
+          where: { submissionHash },
+          select: { ...receiptFields, imagePublicId: true },
+        })
+        .catch(() => {
+          console.error('Check pending Cloudinary asset', imagePublicId);
+          throw error;
+        });
+      if (saved?.imagePublicId !== imagePublicId) await this.cleanup(imagePublicId);
+      if (saved) return { complaintCode: saved.complaintCode, createdAt: saved.createdAt };
+      throw error;
     }
-
-    // Determine Municipality based on coordinates
-    // For now, we'll assign to a default municipality or find the closest one
-    const municipality = await prisma.municipality.findFirst();
-    if (!municipality) {
-      throw new Error('No municipality configured in the system.');
-    }
-
-    const complaintCode = await this.generateComplaintCode();
-
-    const complaint = await prisma.complaint.create({
-      data: {
-        complaintCode,
-        citizenName: data.citizenName,
-        citizenMobile: data.citizenMobile,
-        latitude: data.latitude,
-        longitude: data.longitude,
-        description: data.description,
-        imageUrl,
-        municipalityId: municipality.id,
-        village: 'Unknown', // Ideally reversed-geocoded
-        defectType: mlData?.defectType || null,
-        severity: mlData?.severity || null,
-        estimatedAreaSqM: mlData?.estimatedAreaSqM || null,
-        estimatedCost: mlData?.estimatedCost || null,
-        status: ComplaintStatus.SUBMITTED,
-        statusLogs: {
-          create: {
-            newStatus: ComplaintStatus.SUBMITTED,
-            changedBy: 'System',
-          }
-        }
-      },
-    });
-
-    return complaint;
   }
 
-  /**
-   * Tracks a complaint by code or mobile number.
-   */
-  public static async trackComplaint(query: string) {
-    return prisma.complaint.findMany({
-      where: {
-        OR: [
-          { complaintCode: query },
-          { citizenMobile: query },
-        ],
-      },
-      include: {
-        statusLogs: {
-          orderBy: { changedAt: 'desc' },
+  private static async cleanup(id: string) {
+    try {
+      await storage.remove(id);
+    } catch {
+      console.error('Cloudinary cleanup pending', id);
+    }
+  }
+
+  static async trackComplaint(complaintCode: string) {
+    const records = await prisma.complaint.findMany({
+      where: { complaintCode },
+      select: {
+        complaintCode: true,
+        status: true,
+        aiStatus: true,
+        potholeCount: true,
+        severity: true,
+        aiAssessment: true,
+        aiRepairCost: true,
+        estimatedCost: true,
+        createdAt: true,
+        updatedAt: true,
+        routingStatus: true,
+        verifications: { take: 1, orderBy: { createdAt: 'desc' }, select: { severity: true, status: true } },
+        workOrder: {
+          select: {
+            expectedAt: true,
+            publishDeadline: true,
+            completedAt: true,
+            evidence: { where: { approved: true }, select: { url: true } },
+          },
         },
-        municipality: {
-          select: { name: true },
+        ward: { select: { wardName: true } },
+        municipality: { select: { name: true } },
+        statusLogs: {
+          orderBy: { changedAt: 'asc' },
+          select: { newStatus: true, oldStatus: true, changedAt: true, publicMessage: true },
         },
       },
     });
-  }
-
-  /**
-   * Gets complaints scoped to a specific municipality (for Officer Dashboard).
-   */
-  public static async getOfficerComplaints(municipalityId: string) {
-    return prisma.complaint.findMany({
-      where: { municipalityId },
-      orderBy: { createdAt: 'desc' },
+    return records.map(({ aiAssessment, aiRepairCost, verifications, workOrder, ...row }) => {
+      const a = AssessmentSchema.safeParse(aiAssessment);
+      const c = RepairCostSchema.safeParse(aiRepairCost);
+      return {
+        ...row,
+        verifiedSeverity: verifications[0]?.severity ?? null,
+        expectedAt: workOrder?.publishDeadline ? workOrder.expectedAt : null,
+        completedAt: workOrder?.completedAt ?? null,
+        evidence: row.status === 'COMPLETED' ? (workOrder?.evidence.map((e) => e.url) ?? []) : [],
+        severity:
+          row.severity === 'CRITICAL'
+            ? 'CRITICAL'
+            : (a.data?.overallSeverity ?? displaySeverity(row.severity)),
+        estimatedCost: row.estimatedCost?.toNumber() ?? null,
+        assessment: a.success
+          ? {
+              requiresManualReview: a.data.requiresManualReview,
+              requiresVerification: a.data.requiresVerification,
+            }
+          : null,
+        repairCost: c.success
+          ? {
+              minimum: c.data.minimum,
+              maximum: c.data.maximum,
+              isDemonstration: c.data.isDemonstration,
+              costStatus: c.data.costStatus,
+              verificationStatus: c.data.verificationStatus,
+            }
+          : null,
+      };
     });
-  }
-
-  /**
-   * Updates the status of a complaint and logs the change.
-   */
-  public static async updateStatus(id: string, updateData: UpdateComplaintStatusDTO, officerId: string) {
-    const complaint = await prisma.complaint.findUnique({ where: { id } });
-    if (!complaint) throw new Error('Complaint not found');
-
-    const updated = await prisma.complaint.update({
-      where: { id },
-      data: {
-        status: updateData.status,
-        assignedOfficerId: updateData.assignedOfficerId || complaint.assignedOfficerId,
-        statusLogs: {
-          create: {
-            oldStatus: complaint.status,
-            newStatus: updateData.status,
-            changedBy: officerId,
-          }
-        }
-      },
-    });
-
-    return updated;
   }
 }

@@ -1,0 +1,15 @@
+{
+  "version": "visual-1-demo",
+  "moderateFrom": 3,
+  "severeFrom": 10,
+  "demonstration": true,
+  "rates": {
+    "LOW": [500, 1500],
+    "MODERATE": [1500, 3500],
+    "SEVERE": [3500, 7000]
+  },
+  "mobilisation": 0,
+  "rateSource": "Hypothetical CivicRoads demonstration rates",
+  "rateVersion": "sample-1",
+  "effectiveDate": "2026-12-23"
+}
