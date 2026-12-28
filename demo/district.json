@@ -1,0 +1,1413 @@
+{
+  "district": "Medchal-Malkajgiri",
+  "state": "Telangana",
+  "country": "India",
+  "collected": "2026-12-27T06:38:52.089Z",
+  "villages": "https://medchal-malkajgiri.telangana.gov.in/village-panchayats/",
+  "mandals": "https://medchal-malkajgiri.telangana.gov.in/revenue-mandals/",
+  "post": "https://www.indiapost.gov.in/sites/PostalCircles/Telangana/Lists/PostOffices/TL_Pincode_12Nov2020.pdf",
+  "postDate": "2020-11-12",
+  "campus": "https://cmrtc.ac.in/contact/",
+  "rows": [
+    {
+      "mandal": "Balanagar",
+      "village": "Balanagar",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Balanagar",
+      "village": "Ferozguda",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Balanagar",
+      "village": "Zinkalawada",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Balanagar",
+      "village": "Fathenagar",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Balanagar",
+      "village": "Oldbowenpally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Balanagar",
+      "village": "Hasmathpet",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Balanagar",
+      "village": "Begumpet",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Postal district or homonym unresolved"
+    },
+    {
+      "mandal": "Balanagar",
+      "village": "Babbuguda",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Kukatpally",
+      "village": "Kukatpally",
+      "offices": [
+        {
+          "name": "Kukatpally S.O",
+          "pin": "500072",
+          "delivery": "Delivery"
+        }
+      ],
+      "verification": "POSTAL_LOCALITY_MATCH"
+    },
+    {
+      "mandal": "Kukatpally",
+      "village": "Allapur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Postal district or homonym unresolved"
+    },
+    {
+      "mandal": "Kukatpally",
+      "village": "Moosapet",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Kukatpally",
+      "village": "Baghameer",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Kukatpally",
+      "village": "Hydernagar",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Kukatpally",
+      "village": "Shamshiguda",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Quthbullapur",
+      "village": "Quthbullapur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Quthbullapur",
+      "village": "Gajularamaram",
+      "offices": [
+        {
+          "name": "Gajularamaram B.O",
+          "pin": "500055",
+          "delivery": "Delivery"
+        }
+      ],
+      "verification": "POSTAL_LOCALITY_MATCH"
+    },
+    {
+      "mandal": "Quthbullapur",
+      "village": "Suraram",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Quthbullapur",
+      "village": "Pet Basheerabad",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Quthbullapur",
+      "village": "Jeedimetla",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Quthbullapur",
+      "village": "Namdarnagar",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Bachupally",
+      "village": "Nizampet",
+      "offices": [
+        {
+          "name": "Nizampet S.O",
+          "pin": "500090",
+          "delivery": "Delivery"
+        }
+      ],
+      "verification": "POSTAL_LOCALITY_MATCH"
+    },
+    {
+      "mandal": "Bachupally",
+      "village": "Bachupally",
+      "offices": [
+        {
+          "name": "Bachupally B.O",
+          "pin": "500090",
+          "delivery": "Delivery"
+        }
+      ],
+      "verification": "POSTAL_LOCALITY_MATCH"
+    },
+    {
+      "mandal": "Dundigal Gandimaisamma",
+      "village": "Kompally",
+      "offices": [
+        {
+          "name": "Kompally S.O",
+          "pin": "500100",
+          "delivery": "Delivery"
+        }
+      ],
+      "verification": "POSTAL_LOCALITY_MATCH"
+    },
+    {
+      "mandal": "Dundigal Gandimaisamma",
+      "village": "Doolapally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Dundigal Gandimaisamma",
+      "village": "Dundigal",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Dundigal Gandimaisamma",
+      "village": "Nagaloor",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Dundigal Gandimaisamma",
+      "village": "Bowrampet",
+      "offices": [
+        {
+          "name": "Bowrampet B.O",
+          "pin": "500043",
+          "delivery": "Delivery"
+        }
+      ],
+      "verification": "POSTAL_LOCALITY_MATCH"
+    },
+    {
+      "mandal": "Dundigal Gandimaisamma",
+      "village": "Gagilapur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Dundigal Gandimaisamma",
+      "village": "Dommara pochampally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Dundigal Gandimaisamma",
+      "village": "Bahadurpally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Dundigal Gandimaisamma",
+      "village": "Shambipur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Dundigal Gandimaisamma",
+      "village": "Mallampet",
+      "offices": [
+        {
+          "name": "Mallampet BO",
+          "pin": "500090",
+          "delivery": "Delivery"
+        }
+      ],
+      "verification": "POSTAL_LOCALITY_MATCH"
+    },
+    {
+      "mandal": "Malkajgiri",
+      "village": "Malkajgiri",
+      "offices": [
+        {
+          "name": "Malkajgiri S.O",
+          "pin": "500047",
+          "delivery": "Delivery"
+        }
+      ],
+      "verification": "POSTAL_LOCALITY_MATCH"
+    },
+    {
+      "mandal": "Malkajgiri",
+      "village": "Ammuguda",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Alwal",
+      "village": "Alwal",
+      "offices": [
+        {
+          "name": "Alwal S.O",
+          "pin": "500010",
+          "delivery": "Non-Delivery"
+        }
+      ],
+      "verification": "POSTAL_LOCALITY_MATCH"
+    },
+    {
+      "mandal": "Alwal",
+      "village": "Lothukunta",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Alwal",
+      "village": "Dammaiguda",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Alwal",
+      "village": "Macha Bollaram",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Alwal",
+      "village": "Farzanguda",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Alwal",
+      "village": "Akbarja",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Alwal",
+      "village": "Turkapally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Multiple mandal contexts"
+    },
+    {
+      "mandal": "Alwal",
+      "village": "Kowkoor",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Alwal",
+      "village": "Mahadevpur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Alwal",
+      "village": "Yapral",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medchal",
+      "village": "Srirangavaram",
+      "offices": [
+        {
+          "name": "Srirangavaram B.O",
+          "pin": "500043",
+          "delivery": "Delivery"
+        }
+      ],
+      "verification": "POSTAL_LOCALITY_MATCH"
+    },
+    {
+      "mandal": "Medchal",
+      "village": "Bandamadaram",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medchal",
+      "village": "Nuthankal",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medchal",
+      "village": "Maisireddypally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medchal",
+      "village": "Konaipally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medchal",
+      "village": "Yellampet",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medchal",
+      "village": "Somaram",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medchal",
+      "village": "Ravlkole",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medchal",
+      "village": "Akbarjapet",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medchal",
+      "village": "Sahajadiguda",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medchal",
+      "village": "Athwelli",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medchal",
+      "village": "Dabilpur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medchal",
+      "village": "Girmapur",
+      "offices": [
+        {
+          "name": "Girmapur B.O",
+          "pin": "501401",
+          "delivery": "Delivery"
+        }
+      ],
+      "verification": "POSTAL_LOCALITY_MATCH"
+    },
+    {
+      "mandal": "Medchal",
+      "village": "Railapur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medchal",
+      "village": "Gowdavelli",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medchal",
+      "village": "Gundlapochampally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medchal",
+      "village": "Kandlakoya",
+      "offices": [
+        {
+          "name": "CMR College B.O",
+          "pin": "501401",
+          "delivery": "Delivery"
+        }
+      ],
+      "verification": "CAMPUS_ADDRESS_AND_POSTAL_OFFICE"
+    },
+    {
+      "mandal": "Medchal",
+      "village": "Suthariguda",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medchal",
+      "village": "Muneerabad",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medchal",
+      "village": "Pudur",
+      "offices": [
+        {
+          "name": "Pudur B.O",
+          "pin": "501401",
+          "delivery": "Delivery"
+        }
+      ],
+      "verification": "POSTAL_LOCALITY_MATCH"
+    },
+    {
+      "mandal": "Medchal",
+      "village": "Rajbollaram",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medchal",
+      "village": "Ghanpur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medchal",
+      "village": "Gosaiguda",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medchal",
+      "village": "Velgalkunta",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medchal",
+      "village": "Khajiguda",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medchal",
+      "village": "Bandakunta",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medchal",
+      "village": "Medchal",
+      "offices": [
+        {
+          "name": "Medchal S.O",
+          "pin": "501401",
+          "delivery": "Delivery"
+        }
+      ],
+      "verification": "POSTAL_LOCALITY_MATCH"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Turkapally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Multiple mandal contexts"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Kolthur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Multiple mandal contexts"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Anantharam",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Multiple mandal contexts"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Narayanpur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Multiple mandal contexts"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Lakshmapur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Mooduchintalaphally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Potharam",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Multiple mandal contexts"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Lingapur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Multiple mandal contexts"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Keshawaram",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Multiple mandal contexts"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Sampanbole",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Multiple mandal contexts"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Lalgadimalakpet",
+      "offices": [
+        {
+          "name": "Lalgadi Malakpet B.O",
+          "pin": "500101",
+          "delivery": "Delivery"
+        }
+      ],
+      "verification": "POSTAL_LOCALITY_MATCH"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Aliabad",
+      "offices": [
+        {
+          "name": "Aliabad B.O",
+          "pin": "500101",
+          "delivery": "Delivery"
+        }
+      ],
+      "verification": "POSTAL_LOCALITY_MATCH"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Majeedpur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Shamirpet",
+      "offices": [
+        {
+          "name": "Shamirpet S.O",
+          "pin": "500101",
+          "delivery": "Delivery"
+        }
+      ],
+      "verification": "POSTAL_LOCALITY_MATCH"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Mandaipally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Pothaipally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Devaryamjal",
+      "offices": [
+        {
+          "name": "Devaryamjal B.O",
+          "pin": "500078",
+          "delivery": "Delivery"
+        }
+      ],
+      "verification": "POSTAL_LOCALITY_MATCH"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Thumkunta",
+      "offices": [
+        {
+          "name": "Thumkunta B.O",
+          "pin": "500078",
+          "delivery": "Delivery"
+        }
+      ],
+      "verification": "POSTAL_LOCALITY_MATCH"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Anthaipally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Bommaraspet",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Jaggamguda",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Multiple mandal contexts"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Ponnal",
+      "offices": [
+        {
+          "name": "Ponnal B.O",
+          "pin": "500078",
+          "delivery": "Delivery"
+        }
+      ],
+      "verification": "POSTAL_LOCALITY_MATCH"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Adraspally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Multiple mandal contexts"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Nagisettipally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Uddemarry",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Multiple mandal contexts"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Usharpally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Multiple mandal contexts"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Yakutpur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Singaipally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Chinna Parvathapur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Muraharipally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Shamirpet",
+      "village": "Yadaram",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Keesara",
+      "village": "Dharmaram",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Keesara",
+      "village": "Narsampally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Keesara",
+      "village": "Yadgarpally (East)",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Keesara",
+      "village": "Yadgarpally (West)",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Keesara",
+      "village": "Keesara",
+      "offices": [
+        {
+          "name": "Keesara B.O",
+          "pin": "501301",
+          "delivery": "Delivery"
+        }
+      ],
+      "verification": "POSTAL_LOCALITY_MATCH"
+    },
+    {
+      "mandal": "Keesara",
+      "village": "Keesara Daira",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Keesara",
+      "village": "Kundanpally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Keesara",
+      "village": "Cheeryal",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Keesara",
+      "village": "Thimmaipally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Keesara",
+      "village": "Haridaspally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Keesara",
+      "village": "Godumakunta",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Keesara",
+      "village": "Bogaram",
+      "offices": [
+        {
+          "name": "Bogaram B.O",
+          "pin": "501301",
+          "delivery": "Delivery"
+        }
+      ],
+      "verification": "POSTAL_LOCALITY_MATCH"
+    },
+    {
+      "mandal": "Keesara",
+      "village": "Rampally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Keesara",
+      "village": "Ahmedguda",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Keesara",
+      "village": "Nagaram",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Postal district or homonym unresolved"
+    },
+    {
+      "mandal": "Keesara",
+      "village": "Keshavapur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Kapra",
+      "village": "Kapra",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Kapra",
+      "village": "Jawaharnagar",
+      "offices": [
+        {
+          "name": "Jawahar Nagar B.O",
+          "pin": "500087",
+          "delivery": "Non-Delivery"
+        }
+      ],
+      "verification": "POSTAL_LOCALITY_MATCH"
+    },
+    {
+      "mandal": "Kapra",
+      "village": "Cherlapally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Ghatkesar",
+      "village": "Ghatkesar",
+      "offices": [
+        {
+          "name": "Ghatkesar S.O",
+          "pin": "501301",
+          "delivery": "Delivery"
+        }
+      ],
+      "verification": "POSTAL_LOCALITY_MATCH"
+    },
+    {
+      "mandal": "Ghatkesar",
+      "village": "Pocharam",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Ghatkesar",
+      "village": "Ismailkhanguda",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Ghatkesar",
+      "village": "Padamatisaiguda",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Ghatkesar",
+      "village": "Yamnampet",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Ghatkesar",
+      "village": "Annojiguda",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Ghatkesar",
+      "village": "Majarguda",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Ghatkesar",
+      "village": "Kachwanisingaram",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Ghatkesar",
+      "village": "Muthawalliguda",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Ghatkesar",
+      "village": "Prathapsingaram",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Ghatkesar",
+      "village": "Korremul",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Ghatkesar",
+      "village": "Badesahebguda",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Ghatkesar",
+      "village": "Kondapur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Ghatkesar",
+      "village": "Aushapur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Ghatkesar",
+      "village": "Ankushapur",
+      "offices": [
+        {
+          "name": "Ankushapur B.O",
+          "pin": "501301",
+          "delivery": "Delivery"
+        }
+      ],
+      "verification": "POSTAL_LOCALITY_MATCH"
+    },
+    {
+      "mandal": "Ghatkesar",
+      "village": "Madharam",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Ghatkesar",
+      "village": "Edulabad",
+      "offices": [
+        {
+          "name": "Edulabad B.O",
+          "pin": "501301",
+          "delivery": "Delivery"
+        }
+      ],
+      "verification": "POSTAL_LOCALITY_MATCH"
+    },
+    {
+      "mandal": "Ghatkesar",
+      "village": "Marpallyguda",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Ghatkesar",
+      "village": "Narepally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medipally",
+      "village": "Boduppal",
+      "offices": [
+        {
+          "name": "Boduppal S.O",
+          "pin": "500092",
+          "delivery": "Delivery"
+        }
+      ],
+      "verification": "POSTAL_LOCALITY_MATCH"
+    },
+    {
+      "mandal": "Medipally",
+      "village": "Miyapur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Postal district or homonym unresolved"
+    },
+    {
+      "mandal": "Medipally",
+      "village": "Chengicherla",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medipally",
+      "village": "Peerzadiguda",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medipally",
+      "village": "Gulamaliguda",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medipally",
+      "village": "Parvatapur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medipally",
+      "village": "Bibi shaeb Maqta",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Medipally",
+      "village": "Medipally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Uppal",
+      "village": "Mallapur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Uppal",
+      "village": "Meerpet",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Uppal",
+      "village": "Nacharam",
+      "offices": [
+        {
+          "name": "I.E.Nacharam S.O",
+          "pin": "500076",
+          "delivery": "Delivery"
+        }
+      ],
+      "verification": "POSTAL_LOCALITY_MATCH"
+    },
+    {
+      "mandal": "Uppal",
+      "village": "Habsiguda",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Uppal",
+      "village": "Uppal Bagayath",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Uppal",
+      "village": "Uppal Khalsa",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Uppal",
+      "village": "Ramanthapur Bagayath",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Uppal",
+      "village": "Ramanthapur Khalsa",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Uppal",
+      "village": "Navoranguda Khalsa",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Uppal",
+      "village": "Navoranguda Bhagayath",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Uppal",
+      "village": "Nagole",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Uppal",
+      "village": "Bandlaguda",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Uppal",
+      "village": "Fathullaguda",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Uppal",
+      "village": "Kothapet",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Muduchinthalapally",
+      "village": "Muduchinthalapally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Muduchinthalapally",
+      "village": "Lingapur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Multiple mandal contexts"
+    },
+    {
+      "mandal": "Muduchinthalapally",
+      "village": "Chinnaparvathapur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Muduchinthalapally",
+      "village": "Uddemarry",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Multiple mandal contexts"
+    },
+    {
+      "mandal": "Muduchinthalapally",
+      "village": "Usharpally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Multiple mandal contexts"
+    },
+    {
+      "mandal": "Muduchinthalapally",
+      "village": "Yakathpur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Muduchinthalapally",
+      "village": "Keshawaram",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Multiple mandal contexts"
+    },
+    {
+      "mandal": "Muduchinthalapally",
+      "village": "Nagishettipally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Muduchinthalapally",
+      "village": "Kolthur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Multiple mandal contexts"
+    },
+    {
+      "mandal": "Muduchinthalapally",
+      "village": "Narayanpur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Multiple mandal contexts"
+    },
+    {
+      "mandal": "Muduchinthalapally",
+      "village": "Potharam",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Multiple mandal contexts"
+    },
+    {
+      "mandal": "Muduchinthalapally",
+      "village": "Anantharam",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Multiple mandal contexts"
+    },
+    {
+      "mandal": "Muduchinthalapally",
+      "village": "Laxmapur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Muduchinthalapally",
+      "village": "Adraspally",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Multiple mandal contexts"
+    },
+    {
+      "mandal": "Muduchinthalapally",
+      "village": "Yellaguda",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    },
+    {
+      "mandal": "Muduchinthalapally",
+      "village": "Jaggamguda",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Multiple mandal contexts"
+    },
+    {
+      "mandal": "Muduchinthalapally",
+      "village": "Sampanbole",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Multiple mandal contexts"
+    },
+    {
+      "mandal": "Muduchinthalapally",
+      "village": "Keshwapur",
+      "offices": [],
+      "verification": "REVIEW",
+      "reason": "Insufficient evidence for exact service area"
+    }
+  ]
+}

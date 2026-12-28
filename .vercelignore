@@ -1,0 +1,13 @@
+**/.env*
+**/.cache
+**/*.pt
+**/*.pem
+**/*.crt
+**/*.pdf
+**/.venv
+**/node_modules
+**/dist
+**/*.key
+demo/
+performance/
+docs/
