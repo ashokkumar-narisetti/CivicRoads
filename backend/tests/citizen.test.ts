@@ -35,11 +35,11 @@ function track(complaintCode?: string) {
     body: JSON.stringify({ complaintCode }),
   });
 }
-async function post(bytes: Buffer, description = '', type = 'image/png', latitude = '0') {
+async function post(bytes: Buffer, description = '', type = 'image/png', latitude = '0', clientIP?: string) {
   const body = new FormData();
   for (const [k, v] of Object.entries({ ...valid, description, latitude })) body.set(k, v);
   if (bytes.length) body.set('image', new Blob([bytes], { type }), 'test.png');
-  const headers = { 'X-Forwarded-For': description ? '192.0.2.1' : '192.0.2.2' };
+  const headers = { 'X-Forwarded-For': clientIP ?? (description ? '192.0.2.1' : '192.0.2.2') };
   return fetch(url('report'), { method: 'POST', body, headers });
 }
 const photo = sharp({ create: { width: 8, height: 8, channels: 3, background: 'blue' } });
@@ -260,3 +260,32 @@ test('tracking throttle', async () => {
   for (let i = 0; i < 11; i++) response = await track('invalid');
   assert.equal(response?.status, 429);
 });
+
+
+test('five simultaneous citizen reports plus a retry retain unique assignments and predictions',
+  { skip: !process.env.TEST_DATABASE_URL || process.env.TEST_LIVE_AI !== '1' }, async () => {
+    assert.equal(process.env.TEST_DATABASE_URL, process.env.DATABASE_URL);
+    assert.equal(new URL(process.env.DATABASE_URL!).hostname, '127.0.0.1');
+    process.env.ML_SERVICE_URL = 'http://127.0.0.1:8000/predict';
+    storage.save = async (file, id) => { file.path = 'https://example.invalid/' + id; };
+    storage.remove = async () => {};
+    const reports = Array.from({length: 5}, () => randomUUID());
+    const samples = await Promise.all(['../.cache/roads/3.jpg', '../frontend/public/hero-bg.jpg'].map(
+      path => sharp(path).png().toBuffer()));
+    const submit = async (n: number) => {
+      const r = await post(samples[n % 2], reports[n], 'image/png', '0', '192.0.2.' + (20 + n));
+      assert.ok(r.ok, String(r.status));
+      return (await r.json()).data.complaintCode as string;
+    };
+    const codes = await Promise.all([0, 1, 2, 3, 4, 0].map(submit));
+    assert.equal(new Set(codes).size, 5);
+    assert.equal(codes[0], codes[5]);
+    const rows = await prisma.complaint.findMany({ where: { complaintCode: { in: codes } },
+      include: { assignmentHistory: true } });
+    assert.equal(rows.length, 5);
+    for (const row of rows) {
+      assert.equal(row.aiStatus, 'COMPLETED', row.aiFailureReason || '');
+      assert.equal(row.potholeCount, codes.indexOf(row.complaintCode) % 2 ? 0 : 2);
+      assert.ok(row.assignmentHistory.length <= 1);
+    }
+  });

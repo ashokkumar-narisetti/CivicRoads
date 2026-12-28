@@ -44,7 +44,7 @@ export function parseGeoJSON(input: unknown) {
     type: z.literal('Feature'),
     crs: z.never().optional(),
     geometry,
-    properties: z.record(z.unknown()).nullish(),
+    properties: z.record(z.string(), z.unknown()).nullish(),
   });
   const rows =
     (input as any)?.type === 'FeatureCollection'

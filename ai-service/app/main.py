@@ -1,5 +1,6 @@
 import os
 import hmac
+import asyncio
 from fastapi.responses import JSONResponse
 from datetime import date
 
@@ -25,9 +26,14 @@ FORMATS = {"image/jpeg": "JPEG", "image/png": "PNG", "image/webp": "WEBP"}
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    app.state.admitted = 0
+    app.state.inference = asyncio.Lock()
     app.state.detector = None
     try:
-        app.state.detector = Detector()
+        detector = Detector()
+        # Initialize the predictor once, before readiness and the first citizen deadline.
+        detector.predict(np.zeros((64, 64, 3), dtype=np.uint8), perf_counter())
+        app.state.detector = detector
         log.info("Pothole checkpoint ready on %s", app.state.detector.device)
     except Exception as exc:
         log.error("Model unavailable. Verify best.pt digest and configuration (%s)", type(exc).__name__)
@@ -49,7 +55,25 @@ async def authenticate(request, call_next):
         supplied = request.headers.get("authorization", "").encode()
         if not hmac.compare_digest(supplied, ("Bearer " + token).encode()):
             return JSONResponse({"detail": "Unauthorized"}, status_code=401)
-    return await call_next(request)
+    if request.url.path not in ("/predict", "/predict/image"):
+        return await call_next(request)
+    # Admission runs on the single ASGI loop, before multipart parsing or decoding.
+    state = request.app.state
+    busy = JSONResponse({"detail": "Model busy"}, status_code=503, headers={"Retry-After": "2"})
+    if state.admitted >= 5:
+        return busy
+    state.admitted += 1
+    try:
+        try:
+            await asyncio.wait_for(state.inference.acquire(), timeout=9)
+        except asyncio.TimeoutError:
+            return busy
+        try:
+            return await call_next(request)
+        finally:
+            state.inference.release()
+    finally:
+        state.admitted -= 1
 
 
 @app.get("/ready")

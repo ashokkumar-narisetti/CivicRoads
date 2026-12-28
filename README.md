@@ -93,7 +93,7 @@ Use the Vite URL printed by the terminal. The prepared Windows academic environm
 
 Run `npm run lint`, `npm run build` and `npm test -w @repo/api`. Database and inference suites skip when their fixtures are absent. Run `python -m unittest discover -s tests` inside ai-service with the private checkpoint. The prepared Windows host supports `npm run quality` for full isolated checks.
 
-Read [deployment](docs/deployment/DEPLOYMENT_GUIDE.md), [verification](docs/testing/DEPLOYED_TESTING_REPORT.md), [performance](docs/testing/PERFORMANCE_REPORT.md), [security](SECURITY.md) and [status](docs/PROJECT_STATUS.md). The proposed topology uses a Vercel frontend, Render API, isolated Supabase PostGIS database and private CPU inference. Capacity, account approval and licensing remain release gates.
+Read [stabilization results](docs/testing/PREDEPLOYMENT_STABILIZATION.md), [deployment](docs/deployment/DEPLOYMENT_GUIDE.md), [verification](docs/testing/DEPLOYED_TESTING_REPORT.md), [performance](docs/testing/PERFORMANCE_REPORT.md), [security](SECURITY.md) and [status](docs/PROJECT_STATUS.md). The proposed topology uses a Vercel frontend, Render API, isolated Supabase PostGIS database and private CPU inference. Capacity, account approval and licensing remain release gates.
 
 ## Scope and stewardship
 

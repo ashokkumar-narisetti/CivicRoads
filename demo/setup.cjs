@@ -81,7 +81,7 @@ async function main() {
   const { prisma: db } = require('../backend/src/services/complaint.service'),
     { encode, check } = require('../backend/src/services/auth.service');
   try {
-    assert.equal((await db.$queryRawUnsafe('select current_database() d'))[0].d, 'civic_demo');
+    assert.equal((await db.$queryRawUnsafe('select current_database() d'))[0].d, cloud ? require('../backend/src/academic').demoDatabaseName() : 'civic_demo');
     assert.equal(
       (
         await db.$queryRawUnsafe(

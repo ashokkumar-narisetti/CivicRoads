@@ -108,7 +108,10 @@ async function run() {
       }
       assert(ready);
     }
-    const t = cp.spawnSync('npm.cmd test -w @repo/api', {
+    const command = process.argv.includes('--parallel')
+      ? 'npm.cmd exec -w @repo/api -- ' + require('../backend/package.json').scripts.test.replace('--test-concurrency=1', '--test-concurrency=4')
+      : 'npm.cmd test -w @repo/api';
+    const t = cp.spawnSync(command, {
       shell: true,
       env,
       windowsHide: true,
